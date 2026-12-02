@@ -4,6 +4,7 @@
 \usepackage{appendix}
 \usepackage{newtxtext,newtxmath}
 \usepackage{graphicx}
+\usepackage{tikz}
 \graphicspath{{fig/}}
 
 \setcounter{topnumber}{100}
@@ -33,11 +34,13 @@
 
   \begin{abstract}
     本研究では，Virtual Reality ( VR ) による視覚刺激に対する立位時の身体重心応答から，
-    姿勢制御モデルの視覚フィードバック特性を同定する手法を検討する．
-    支持面を固定した条件の身体モデルを構成し，予備実験で視覚刺激に対する重心応答を調べた．
-    マルチコサイン波では低域通過傾向が見られ，高周波数成分に対応する応答は確認できなかった．
-    これを踏まえ，速度振幅を一定にしたスイープ波を提示した．
-    今後は視覚フィードバックの立式と，スイープ波を用いた同定方法の検討を進める．
+    姿勢制御モデルの視覚フィードバック特性を段階的に同定する手法を提案する．
+    視覚シーンの移動速度が身体重心の平衡位置を変化させると仮定し，
+    支持面を固定した条件で，平衡位置を生成する一次遅れモデルを構成する．
+    まず，等速刺激に対する定常重心変位と刺激速度の関係から，
+    線形とみなせる速度域における視覚ゲインを推定する．
+    次に，このゲインと文献に基づく姿勢制御パラメータを固定し，
+    速度が変化する刺激に対する重心応答から視覚経路の時定数を推定する．
 
     \textbf{\textit{Keywords}}: postural control, visual feedback, virtual reality, optic flow, system identification
   \end{abstract}
@@ -77,423 +80,197 @@ VRを用いたバランス評価・訓練では，年齢や健康状態，個人
 このため，視覚刺激に対する身体応答を客観的な指標で評価し，
 個人ごとの視覚依存性を定量化する方法が求められる．
 
-\subsection{従来研究}
+\subsection{従来研究と課題}
 
-Sonobe and Miuraは，支持面の水平動揺に対する身体重心 ( Center of Mass: COM ) の応答に着目し，人体を1リンク倒立振子として表現した姿勢制御モデルを提案した\cite{sonobe2025}．
-同モデルは，時間遅れを含む状態フィードバック制御に加え，
-支持面速度に応じてCOMの目標位置が変化する機構を備える．
-この機構を視覚フィードバックの影響と仮定し，その時定数およびゲインを同定している．
+VRを用いた立位姿勢の研究では，被験者の周囲の視覚シーンを移動させ，
+視覚的に誘発された身体の揺れを計測する．支持面を固定したまま視覚刺激の
+振幅や周波数を設定できるため，視覚入力から姿勢応答までの関係を定量化できる．
+Mohebbiらは前後方向の姿勢動揺を誘発するVR刺激を用いて周波数応答を推定し，
+Assl\"anderらは視覚シーンの傾斜に対する身体重心 ( Center of Mass: COM ) の応答を
+感覚統合および姿勢制御を含むモデルで解析した\cite{mohebbi2022,asslaender2023}．
 
-しかし，支持面を動揺させる従来手法では，
-身体への力学的外乱と視覚的外乱が同時に生じるため，
-視覚情報の影響を独立して評価することが難しい．
-また，同研究では，級内相関係数 ( Intraclass Correlation Coefficient: ICC ) に基づく
-同定モデルの日間再現性は中程度と報告されており，再現性の向上には課題が残る\cite{sonobe2025}．
-
-\subsection{課題解決のアプローチ}
-
-そこで本研究では，支持面を固定した状態で視覚外乱のみを提示できるVRに着目する．
-VR空間の前後運動を刺激として提示し，立位時のCOM動揺を計測する．
-支持面を固定した条件に合わせて身体と姿勢制御をモデル化し，
-予備実験で得られたCOM応答を基に刺激波形と同定方法を検討する．
-視覚フィードバックの立式では，モデルに入力する物理量と，その入力から目標重心位置への関係を定める．
-
-\subsection{研究の独創性}
-
-本研究の独創性は，力学的外乱を伴う支持面動揺ではなく，
-支持面を固定したVR環境で視覚外乱を独立に与える点にある．
-この条件で，視覚情報がCOM目標位置へ反映される時間特性と，
-刺激による目標重心位置の変化の大きさを個別に評価することを目指す．
-
-\section{研究概要}
+姿勢制御モデルの内部で設定される平衡重心位置は，実験で得られるCOM応答から間接的に推定する必要がある．
+速度の変化を含む刺激では，COM応答の振幅と位相に，平衡位置を生成する視覚経路と
+身体を平衡位置へ戻す姿勢制御系の両方が影響する．
+一つの刺激条件の応答に対してこれらのパラメータを同時に当てはめると，
+観測された振幅の減少や位相の遅れをどのパラメータが説明するかを切り分けにくい．
+また，視覚刺激に対する姿勢応答のゲインには刺激速度への依存性が報告されているため，
+広い速度範囲を一つの線形モデルで表すと，推定値が刺激条件に依存する可能性がある\cite{dokka2010}．
 
 \subsection{研究目的}
 
-本研究の目的は，VR視覚刺激に対する立位時のCOM応答から，
-姿勢制御モデルにおける視覚フィードバック特性を同定する手法を構築することである．
-本報告では，身体と姿勢制御のモデル化および刺激波形を検討した予備実験までを扱う．
-視覚フィードバックの時定数$T_v$とゲイン$\gamma_v$は，立式後の同定候補とする．
+本研究の目的は，VR視覚刺激に対する立位時のCOM応答を用いて，
+平衡重心位置を生成する視覚経路のゲイン$\gamma_v$と時定数$T_v$を段階的に同定する手法を構築することである．
+等速刺激に対する定常応答から$\gamma_v$を推定し，次いで，速度が変化する刺激の応答から
+$T_v$を推定する．各段階の同定対象を一つに絞ることで，パラメータ間の影響を抑え，
+推定精度の向上を図る．
 
 \section{立位姿勢制御モデル}
 
-\subsection{モデルの概要}
+\subsection{台車速度から視覚シーンの相対速度への置換}
 
-Sonobe and Miura\cite{sonobe2025}に倣い，本研究では，
-立位姿勢制御の目的を，前後方向の身体重心位置$x_b$を目標重心位置$\bar{x}_b$に追従させることと定める．
-足関節の鉛直上方を重心位置の原点とし，足関節まわりのトルクによって重心位置を調節すると考える．
+Sonobe and Miuraは，水平に動揺する台車上での立位を対象とし，
+支持面速度に応じて平衡重心位置が変化する姿勢制御モデルを提案した\cite{sonobe2025}．
+一方，Lestienneらは立位の被験者に視覚シーンの水平並進を提示し，
+身体がシーンの移動方向に傾くことを示した\cite{lestienne1977}．
+この知見を踏まえ，本研究では，眼に対する視覚シーンの移動速度が
+平衡重心位置を変化させるという仮説を立てる．
 
-\subsection{身体の力学モデル}
+台車の位置を$x_c$，実験室座標系での眼の位置を$x_e$，視覚シーンの位置を$x_s$とする．
+視覚シーンの眼に対する並進速度は$v_{\mathrm{rel}}=\dot{x}_s-\dot{x}_e$である．
+実験室内のシーンが静止している台車実験では$v_{\mathrm{rel}}=-\dot{x}_e$となる．
+身体を足関節まわりの1リンク倒立振子で近似すると，微小傾斜の範囲では
+$\dot{x}_e=\dot{x}_c+(l_e/l_b)\dot{x}_b$と表される．
+ここで，$x_b$は足関節に対するCOMの前後変位，$l_e$と$l_b$はそれぞれ足関節から眼およびCOMまでの高さである．
+この仮説に基づき，平衡位置生成部の入力を台車速度$\dot{x}_c$から相対速度$v_{\mathrm{rel}}$へ置き換える．
+両者の符号は座標の定義によるため，置換後のゲインはシーンの移動方向を基準に定義する．
 
-Fig.~\ref{fig:model}( a ) に示すように，人体を足関節まわりに回転する1リンク倒立振子として近似する．
-本実験では支持面を固定するため，支持面の加速度による慣性トルクは生じない．
-鉛直からの傾斜角を$\theta$，足関節から身体重心までの距離を$l_b$とすると，
-小角近似により$x_b=l_b\theta$と表せる．
-足関節まわりのトルクのつり合いを$x_b$で表すと，
+\subsection{固定支持面でのVR視覚刺激}
 
-\begin{equation}
-  \frac{I_a}{l_b}\ddot{x}_b(t)=m_b g x_b(t)+N_a(t)
-  \label{eq:motion}
-\end{equation}
+支持面を固定し，VRで視覚シーンの前後並進速度$v_{\mathrm{VR}}$を与える．
+VRではシーンの運動による入力成分を$v_{\mathrm{VR}}$として直接設定できる．
+等速刺激中に姿勢が定常に達すると，平均的な眼の並進速度はゼロとなるため，
+定常時の相対速度は提示速度に一致する．
+過渡応答の同定でも，まず提示速度を視覚経路のモデル入力とする．
+頭部位置に追従して描画する場合には，眼の並進による相対速度の変化が生じるため，
+その影響は頭部の計測データを用いて確認する．
+Fig.~\ref{fig:visual-path}に，台車条件からVR条件への入力の変更を示す．
 
-となる．ここで，$m_b$はリンクの質量，$g$は重力加速度，$N_a$は足関節トルクである．
-$I_a=J_b+m_b l_b^2$は足関節まわりの慣性モーメントであり，$J_b$は身体重心まわりの慣性モーメントである．
-
-\subsection{重心位置のPD制御}
-
-Assl\"anderらは，立位の被験者にVR内の視覚シーンを傾ける刺激を提示し，
-姿勢の偏差と身体動揺の速度に応じた比例・微分 ( PD ) 制御を含むモデルで重心応答を解析した\cite{asslaender2023}．
-本研究では目標重心位置との偏差を$e(t)=\bar{x}_b(t)-x_b(t)$とし，
-感覚情報処理からトルク発生までの時間遅れ$t_d$を含めて，足関節トルクを
-
-\begin{equation}
-  N_a(t)=-m_b g\bar{x}_b(t)+k_p e(t-t_d)-k_d\dot{x}_b(t-t_d)
-  \label{eq:torque}
-\end{equation}
-
-とする．右辺第1項は，目標重心位置で重力によるトルクとつり合わせるための項である．
-比例項は重心位置の偏差を小さくする向きに働き，微分項は検出した重心速度と逆向きのトルクを生じることで，
-追従時に生じる姿勢動揺の減衰に寄与する．$k_p$と$k_d$はそれぞれ比例ゲインと微分ゲインである．
-
-\suppressfloats[t]
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.88\columnwidth]{sonobe2025_fig2_re.png}
-  \caption{Mechanical models for estimating COM displacement: ( a ) single inverted pendulum and ( b ) double inverted pendulum \cite{sonobe2025}}
-  \label{fig:model}
+  \begin{tikzpicture}[x=1mm,y=1mm,>=stealth, every node/.style={font=\footnotesize},
+                      block/.style={draw, minimum height=5.5mm, align=center}]
+    \node[anchor=west] at (0,30) {(a) Support-surface model \cite{sonobe2025}};
+    \node at (10,24) {$\dot{x}_c$};
+    \node[block,minimum width=29mm] (original) at (44,24) {Equilibrium generator};
+    \draw[->] (15,24) -- (original.west);
+    \draw[->] (original.east) -- (76,24) node[right] {$\bar{x}_b$};
+    \node[anchor=west] at (0,16) {(b) Moving cart, stationary visual scene};
+    \node at (10,10) {$-\dot{x}_e$};
+    \node[block,minimum width=29mm] (relative) at (44,10) {Equilibrium generator};
+    \draw[->] (17,10) -- (relative.west) node[midway,above] {$v_{\mathrm{rel}}$};
+    \draw[->] (relative.east) -- (76,10) node[right] {$\bar{x}_b$};
+    \node[anchor=west] at (0,2) {(c) VR stimulus on a fixed support surface};
+    \node at (10,-5) {$v_{\mathrm{VR}}$};
+    \node[block,minimum width=29mm] (visual) at (44,-5) {$\gamma_v/(1+T_v s)$};
+    \draw[->] (17,-5) -- (visual.west);
+    \draw[->] (visual.east) -- (70,-5) node[above] {$\bar{x}_b$}
+              -- (70,-14) -- (60,-14);
+    \node[block,minimum width=27mm] (control) at (46.5,-14) {Postural control};
+    \node[block] (body) at (20,-14) {Body};
+    \draw[->] (control.west) -- (body.east) node[midway,above] {$N_a$};
+    \draw[->] (body.west) -- (1,-14) node[left] {$x_b$};
+    \draw[->] (8,-14) |- (46.5,-22) -- (control.south);
+  \end{tikzpicture}
+  \caption{Change in the input to the equilibrium COM generator from the cart model to the VR model}
+  \label{fig:visual-path}
 \end{figure}
 
-\subsection{視覚フィードバック}
+\subsection{身体の力学と姿勢制御}
 
-VR空間の見かけの運動を手掛かりとして，目標重心位置$\bar{x}_b$が変化すると仮定する．
-視覚刺激の速度はモデル入力の候補とし，入力に用いる物理量と，
-それが目標重心位置に反映される過程は今後検討する．
-% 視覚フィードバックの入力を決めた段階で，目標重心位置への関係式を追記する．
-
-\subsection{同定候補および固定パラメータ}
-
-視覚刺激に対する応答の時間特性を表す時定数$T_v$と，
-視覚刺激が姿勢制御へ及ぼす影響の大きさを表すゲイン$\gamma_v$を同定候補とする．
-$T_v$は視覚刺激の変化がCOM目標位置へ反映される速さを表すため，
-介入や反復提示の前後で視覚応答の時間特性が変化したかを検証する指標となる．
-$\gamma_v$は視覚運動に対してCOM目標位置がどの程度移動するかを表し，
-視覚刺激に対する姿勢の影響されやすさを定量化する指標となる．
-
-同定対象を2パラメータに限定するため，
-身体質量，重心位置，慣性モーメントなどの身体パラメータ，
-PD制御ゲインおよび制御時間遅れは先行研究を参考に固定する．
-身体パラメータは体重$M$と身長$H$からTable~\ref{tab:physical-parameters}の近似式で算出する．
-
+$x_b=l_b\theta$の小角近似を用いると，鉛直からの傾斜角$\theta$に対する
+足関節まわりの運動方程式は，台車条件では
 \begin{equation}
-  K_p=\frac{k_p}{I_a/l_b},\qquad
-  K_d=\frac{k_d}{I_a/l_b}
-  \label{eq:normalized-gains}
+  \frac{I_a}{l_b}\ddot{x}_b
+  = m_b g x_b + N_a - m_b l_b\ddot{x}_c
+  \label{eq:motion-cart}
 \end{equation}
+となる．$m_b$はリンクの質量，$I_a=J_b+m_b l_b^2$は足関節まわりの慣性モーメント，
+$J_b$はCOMまわりの慣性モーメント，$g$は重力加速度，$N_a$は足関節トルクである．
+支持面を固定するVR条件では$\ddot{x}_c=0$となり，右辺の台車加速度による慣性トルクが消える．
 
-式\eqref{eq:normalized-gains}の正規化ゲインを用いることで，
-体型差を考慮して制御ゲインを設定できる．
-支持面を物理的に並進させた園部らの条件では，力学的外乱と視覚外乱が同時に作用するため，
-そこで得られたPDゲインと遅延をVR視覚外乱のみの本実験へ直接適用することは妥当でない可能性がある．
-そこで，VR内の視覚シーンを動揺させたAssl\"anderらの実験を固定値の根拠とする\cite{asslaender2023}．
-同研究の短時間PRTS条件における代表値
-$\widetilde{K}_p\simeq1.27$，$\widetilde{K}_d\simeq0.46\,\mathrm{s}$，
-$t_d\simeq0.18\,\mathrm{s}$を候補とする．
-ここで$\widetilde{K}_p$および$\widetilde{K}_d$は$m_b g l_b$で正規化された角度入力のゲインである．
-Assl\"anderらの角度表現をラジアンへ統一した後，
-小角近似$x_b=l_b\theta$を用いて本研究の並進変位入力へ換算すると
-
+足関節トルクには平衡位置での重力補償と，遅れを含む比例・微分制御を用いる．
+平衡重心位置$\bar{x}_b$に対する偏差を$e(t)=\bar{x}_b(t)-x_b(t)$として，
 \begin{equation}
-  k_p=\widetilde{K}_p m_b g,\qquad
-  k_d=\widetilde{K}_d m_b g
-  \label{eq:gain-conversion}
+  \begin{split}
+  N_a(t)={}&-m_b g\bar{x}_b(t)
+            +k_p e(t-t_d)\\
+           &-k_d\dot{x}_b(t-t_d)
+  \end{split}
+  \label{eq:torque}
 \end{equation}
+とする．$k_p$と$k_d$は比例ゲインおよび微分ゲイン，$t_d$は感覚情報処理から
+トルク発生までの時間遅れである．視覚経路は，線形とみなせる速度域において，
+\begin{equation}
+  T_v\dot{\bar{x}}_b(t)+\bar{x}_b(t)=\gamma_v v_{\mathrm{VR}}(t)
+  \label{eq:visual-filter}
+\end{equation}
+と仮定する．$\gamma_v$は刺激速度に対する平衡位置の定常変化の大きさを，
+$T_v$は平衡位置が変化する速さを表す．重心位置は無刺激時の平均位置を基準とする．
 
-として単位を換算した後，式\eqref{eq:normalized-gains}の$K_p$および$K_d$へ変換する．
-Assl\"anderらは日内3試行を平均した日間比較で，$K_p$，$K_d$，$t_d$に対して
-それぞれICC=0.87，0.92，0.77を報告しており，固定値候補として一定の再現性を有する\cite{asslaender2023}．
-なお，固定パラメータの選択が$T_v$および$\gamma_v$へ与える影響は，
-正規化感度係数を用いて確認する．
-
-\suppressfloats[t]
-\begin{table}[t]
-  \centering
-  \caption{Physical parameters estimated from body mass $M$ and height $H$}
-  \label{tab:physical-parameters}
-  \footnotesize
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabular}{@{}llcc@{}}
-    \hline
-    Segment & Symbol & Male & Female \\
-    \hline
-    Body & $m_b$ & $0.978M$ & $0.978M$ \\
-         & $J_b$ & $0.0425MH^2$ & $0.0441MH^2$ \\
-         & $l_b$ & $0.531H$ & $0.523H$ \\
-    \hline
-    Lower body & $m_1$ & $0.322M$ & $0.352M$ \\
-         & $J_1$ & $0.00223MH^2$ & $0.00249MH^2$ \\
-         & $l_1$ & $0.285H$ & $0.291H$ \\
-         & $L_1$ & $0.460H$ & $0.460H$ \\
-    \hline
-    Upper body & $m_2$ & $0.656M$ & $0.626M$ \\
-         & $J_2$ & $0.0114MH^2$ & $0.0121MH^2$ \\
-         & $l_2$ & $0.191H$ & $0.193H$ \\
-    \hline
-    Foot & $m_f$ & $0.022M$ & $0.022M$ \\
-         & $l_f$ & $0.015H$ & $0.015H$ \\
-         & $L_f$ & $0.038H$ & $0.038H$ \\
-    \hline
-  \end{tabular}
-\end{table}
-
-\section{実験方法}
+\section{実験と段階的なパラメータ同定}
 
 \subsection{実験システム}
 
-被験者はヘッドマウントディスプレイMeta Quest 3 ( Meta Platforms Technologies, USA ) を装着し，床反力計上で静止立位を保持する．VR空間内の視覚環境を前後方向へ移動させることで，支持面を固定したまま視覚外乱を提示する．床反力およびモーメントから前後方向のCOM変位を推定し，補助計測として頭部に慣性計測装置 ( IMU ) を装着する．刺激提示PCには視覚刺激の時刻および運動情報を記録し，床反力計のデータと時間同期する．実験システムの概略図をFig.~\ref{fig:system}に示す．
+被験者はヘッドマウントディスプレイMeta Quest 3 ( Meta Platforms Technologies, USA ) を装着し，
+床反力計上で立位を保持する．格子状のVR空間を前後方向へ並進させて視覚刺激を提示する．
+床反力およびモーメントから前後方向のCOM変位を求め，
+頭部に装着した慣性計測装置 ( IMU ) による補助計測を行う．
+刺激の提示時刻とシーンの運動を記録し，床反力計のデータと同期する．
 
-\suppressfloats[t]
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.88\columnwidth]{sample.jpg}
-  \caption{Placeholder for the experimental system}
-  \label{fig:system}
-\end{figure}
+\subsection{等速刺激による視覚ゲインの同定}
 
-\subsection{VR視覚刺激}
-
-VR空間には格子状の視覚環境を構築し，その前後並進運動によって視覚刺激を与える．
-提示するVR映像の例をFig.~\ref{fig:vr-scene}に示す．
-予備実験では，複数の周波数成分を重ねたマルチコサイン波を用い，
-続いて周波数が連続的に変化するスイープ波を提示した．
-
-\suppressfloats[t]
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.88\columnwidth]{sample.jpg}
-  \caption{Placeholder for the visual scene presented in VR}
-  \label{fig:vr-scene}
-\end{figure}
-
-\section{予備実験}
-
-\subsection{検証1：マルチコサイン波に対する重心応答}
-
-\subsubsection{実験条件}
-
-2026年11月24日の計測では，$0.05$--$1.50\,\mathrm{Hz}$の10成分を重ねた
-100秒間のマルチコサイン波を用いて，Quest内の部屋全体を前後方向に平行移動させた．
-各成分の速度振幅は$V_0=6.8714\,\mathrm{cm/s}$にそろえた．
-刺激開始からの時刻を$t$，前後方向の変位を$x_{\mathrm{VR}}$とすると，
-
+シーンを前後両方向に複数の速度で並進させ，刺激速度が一定の区間を設ける．
+立ち上がり後にCOM変位が一定の平均値に落ち着く区間が得られるかを確認する．
+モデルが妥当で安定した定常状態に達した場合，式\eqref{eq:motion-cart}および
+式\eqref{eq:torque}より，台車加速度がゼロの条件では
 \begin{equation}
-  x_{\mathrm{VR}}(t)
-  =-e(t)\sum_{i=1}^{10}\frac{V_0}{2\pi f_i}
-  \cos(2\pi f_i t+\phi_i)
-  \label{eq:multicosine-displacement}
+  0=(m_b g-k_p)(x_b-\bar{x}_b)
+  \label{eq:steady}
 \end{equation}
+となる．$k_p\ne m_b g$ならば，定常値について
+$x_b=\bar{x}_b=\gamma_v v_{\mathrm{VR}}$が成り立つ．
+したがって，定常時には計測したCOM変位を平衡重心位置の推定に用いることができる．
+横軸を符号付きの刺激速度，縦軸を無刺激時からの定常COM変位としたとき，
+線形とみなせる範囲に当てはめた直線の傾きを$\gamma_v$とする．
 
-と表される．$V_0$を$\mathrm{m/s}$で与えたとき，$x_{\mathrm{VR}}$の単位は$\mathrm{m}$となる．
-包絡$e(t)=10u^3-15u^4+6u^5$には，$0\leq t\leq100$の範囲で
-$u=\min\{t/10,\,1,\,(100-t)/10\}$を用いた．
-最初の10秒で滑らかに立ち上げ，続く80秒は20秒の波形を4周期提示し，
-最後の10秒で滑らかにゼロへ戻した．刺激開始時と終了時の変位，速度および加速度はゼロとなる．
+Dokkaらは，視覚シーンの速度が大きい条件で姿勢応答のゲインが低下する非線形性を示した\cite{dokka2010}．
+Assl\"anderらは，視覚参照枠の運動を推定する補正経路に不感帯を設け，
+速度がその閾値を超えると視覚情報の寄与が弱まるモデルを提案した\cite{asslaender2025}．
+これらを踏まえ，本研究では，小さい速度域では定常COM変位が速度にほぼ比例し，
+より大きな速度域では変位の増加が緩やかになると仮定する．
+高速度域での応答の飽和は，Lestienneらの水平並進刺激でも報告されている\cite{lestienne1977}．
+Assl\"anderらのモデルで補正が作動しない範囲に相当する低速側の線形域を，
+本実験の速度と定常変位の関係から調べる．
+その範囲に含まれるデータをゲインの推定に用い，定常応答が得られたか，
+線形近似が成立したかを各被験者について確認する．
 
-定常区間における各成分の周波数$f_i$，変位振幅$A_{x,i}$，
-加速度振幅$A_{a,i}$および初期位相$\phi_i$をTable~\ref{tab:multicosine-components}に示す．
-速度振幅を一定にしたため，周波数が低いほど変位振幅が大きく，
-周波数が高いほど加速度振幅が大きい．
+\subsection{速度が変化する刺激による時定数の同定}
 
-\suppressfloats[t]
-\begin{table}[t]
-  \centering
-  \caption{Components of the multicosine stimulus during the constant-envelope interval}
-  \label{tab:multicosine-components}
-  \footnotesize
-  \begin{tabular}{@{}rrrr@{}}
-    \hline
-    $f_i$ (Hz) & $A_{x,i}$ (mm) & $A_{a,i}$ ($\mathrm{m/s^2}$) & $\phi_i$ (rad) \\
-    \hline
-    0.05 & 218.724 & 0.021587 &  1.756694 \\
-    0.10 & 109.362 & 0.043174 &  2.949256 \\
-    0.20 &  54.681 & 0.086349 &  0.413679 \\
-    0.30 &  36.454 & 0.129523 &  1.810404 \\
-    0.45 &  24.303 & 0.194284 & $-0.564429$ \\
-    0.60 &  18.227 & 0.259046 & $-0.179395$ \\
-    0.70 &  15.623 & 0.302220 &  2.114168 \\
-    0.90 &  12.151 & 0.388569 &  2.417704 \\
-    1.20 &   9.113 & 0.518092 & $-1.649878$ \\
-    1.50 &   7.291 & 0.647615 &  2.351997 \\
-    \hline
-  \end{tabular}
-\end{table}
-
-合成波の変位範囲は$-439.85$から$+298.85\,\mathrm{mm}$であり，
-ピーク間変位は$738.70\,\mathrm{mm}$であった．
-速度と加速度の最大絶対値はそれぞれ$0.3866\,\mathrm{m/s}$，
-$2.0928\,\mathrm{m/s^2}$であった．
-合成波の最大絶対変位は，従来の10周波数・加速度振幅4倍条件の半分に設定した．
-% 刺激設定 study_multicosine10_equal_velocity と2026年11月24日の試行メタデータに基づく．
-% 時系列図を追加する場合，灰色の点線はQuestが記録した部屋の前後変位と記載する．
-
-予備実験には健常者2名が参加し，各被験者について2試行を実施した．
-% 被験者の属性と，検証1・検証2それぞれの試行数の内訳を追記する．
-視覚刺激と床反力データを同期して前後方向のCOM変位を推定し，
-刺激に含めた周波数に対応するCOM変位成分を調べた．
-
-\subsubsection{結果}
-
-低周波数側では刺激に対応する応答成分を確認できたが，
-重ね合わせた高周波数側の成分については，対応する応答を確認できなかった．
-周波数解析結果の掲載位置をFig.~\ref{fig:preliminary}に示す．
-
-\suppressfloats[t]
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.88\columnwidth]{sample.jpg}
-  \caption{Placeholder for the multicosine response spectrum}
-  \label{fig:preliminary}
-\end{figure}
-
-\subsubsection{考察}
-
-低周波数側で応答成分が確認されたことから，視覚刺激に対するCOM応答は
-低域通過特性をもつ可能性がある．周波数帯ごとの応答をさらに調べるため，
-検証2では，複数の周波数を同時に提示するマルチコサイン波から，
-刺激周波数を連続的に変化させるスイープ波に切り替えた．
-
-\subsection{検証2：速度振幅一定の3分割スイープ}
-
-\subsubsection{刺激設計}
-
-$0.05$--$0.50\,\mathrm{Hz}$を対数軸上で3等分し，各帯域を上昇と下降の両方向に掃引する6条件を設けた．
-帯域の境界は$0.050000$，$0.107722$，$0.232079$，$0.500000\,\mathrm{Hz}$であり，
-各帯域の上端と下端の周波数比は約2.1544である．
-各条件でQuest内の部屋全体を前後に平行移動させ，COM応答を計測した．
-
-各試行は100秒とした．開始から10秒間は開始周波数に固定し，速度振幅を0から$10\,\mathrm{cm/s}$まで増加させた．
-10秒から95秒までは速度振幅を$10\,\mathrm{cm/s}$に保ち，周波数を
-
+次に，マルチコサイン波またはスイープ波を速度入力として用い，
+刺激の振幅は等速実験で確認した線形域に収める．
+$\gamma_v$を第1段階の推定値に固定し，$k_p$，$k_d$および$t_d$を文献値に基づいて設定する．
+身体パラメータは身長と体重から算出する\cite{sonobe2025}．
+固定する姿勢制御パラメータには，VR内の視覚シーンを傾斜させた
+Assl\"anderらの実験における短時間条件の代表値を採用する\cite{asslaender2023}．
+重力トルク$m_b g l_b$で正規化された角度入力のゲインを
+小角近似で前後変位入力に換算し，
 \begin{equation}
-  f(t)=f_{\mathrm{start}}
-  (f_{\mathrm{end}}/f_{\mathrm{start}})^{(t-10)/85}
-  \label{eq:band-sweep-frequency}
+  k_p=1.27\,m_b g,\quad
+  k_d=(0.46\,\mathrm{s})\,m_b g,\quad t_d=0.18\,\mathrm{s}
+  \label{eq:fixed-gains}
 \end{equation}
+とする．刺激とCOM変位の同期時系列を用い，モデルの予測と実測の差が最小となる
+$T_v$のみを推定する．
 
-に従って変化させた．ここで，$t$は刺激開始からの時刻，$f_{\mathrm{start}}$と$f_{\mathrm{end}}$は
-それぞれ条件ごとの開始周波数と終了周波数である．
-最後の5秒間は終了周波数に固定し，速度振幅をゼロまで減少させた．
-位相は初期値を0とし，瞬時周波数を時間積分して$2\pi$を掛けることで求めた．
-正弦波状の速度に立ち上げと立ち下げの区間で5次多項式の包絡を掛け，
-速度を$1\,\mathrm{ms}$刻みの台形則で積分して変位を得た．
-100秒で速度と加速度はゼロになり，次の試行は保持した終了位置を基準に開始した．
-
-\subsubsection{刺激波形の計算結果}
-
-6条件の変位波形をFig.~\ref{fig:stimulus-waveform}に示す．
-
-\suppressfloats[t]
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{sweep100_six_patterns.png}
-  \caption{Displacement of the virtual room during the six sweeps. Shading indicates onset and offset intervals}
-  \label{fig:stimulus-waveform}
-\end{figure}
-
-Table~\ref{tab:band-sweep-conditions}に，掃引中の周期数と各条件の計算値を示す．
-変位は試行の開始位置を0とした相対値であり，変位範囲と加速度の最大絶対値は立ち上げ・立ち下げを含む100秒間から求めた．
-速度振幅が共通であるため，低帯域ほど変位範囲が広く，高帯域ほど最大絶対加速度が大きかった．
-同一帯域でも，掃引方向によって周波数の時間経過と立ち上げ・立ち下げ中の位相が変わるため，終了位置は異なった．
-
-\suppressfloats[t]
-\begin{table}[t]
-  \centering
-  \caption{Calculated stimulus properties for the six sweep conditions}
-  \label{tab:band-sweep-conditions}
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{@{}lrrrr@{}}
-    \hline
-    Band & Cycles & Range / mm & End / mm & $|a|_{\max}$ / $\mathrm{m/s^2}$ \\
-    \hline
-    1 up   &  6.39 & $[-291.0,\,318.3]$ & $-61.3$ & 0.0666 \\
-    1 down &  6.39 & $[-351.6,\,260.9]$ &  194.9  & 0.0675 \\
-    2 up   & 13.77 & $[-205.3,\,85.9]$  & $-35.4$ & 0.1438 \\
-    2 down & 13.77 & $[-148.4,\,138.9]$ &   76.9  & 0.1448 \\
-    3 up   & 29.67 & $[-69.7,\,67.0]$   & $-1.0$  & 0.3142 \\
-    3 down & 29.67 & $[-66.9,\,68.1]$   & $-0.2$  & 0.3142 \\
-    \hline
-  \end{tabular}
-\end{table}
-
-波形計算の照合には，2026年11月28日と29日に保存した24試行のQuestログを用いた．
-記録された215,975フレームの時刻で変位・速度・加速度を再計算し，
-ログの値と浮動小数点の丸め誤差の範囲で一致することを確認した．
-
-\subsubsection{解析候補区間}
-
-速度振幅が一定となる$t=10\,\mathrm{s}$以上$95\,\mathrm{s}$未満を解析候補区間とした．
-最初の10秒間は刺激を滑らかに提示するための区間であり，COM応答の定常性は別途評価する．
-主な評価帯域を$0.05$--$0.45\,\mathrm{Hz}$とする場合，
-帯域3で$0.45\,\mathrm{Hz}$を通過する時刻は上昇条件で$83.33\,\mathrm{s}$，
-下降条件で$21.67\,\mathrm{s}$である．
-
-\section{検討課題と今後の予定}
-
-\subsection{スイープ波の振幅設計}
-
-検証2では速度振幅を一定としたが，速度をモデル入力とする場合にも，
-同じ幅の周波数帯に含まれる入力のエネルギーは，各帯域を通過する時間に依存する．
-例えば，線形スイープでは単位周波数幅あたりの滞在時間は一定であり，
-対数スイープでは低周波数側ほど長くなる．
-このため，記録した刺激速度のスペクトルを確認し，低周波数帯の励起が十分かを評価する．
-次の刺激条件では，低周波数側の速度入力を相対的に強めるため，
-加速度振幅を一定にしたスイープ波を検討する．
-周波数変化が十分に緩やかであれば，加速度振幅を$A_a$としたとき，
-周波数$f$における速度振幅はおよそ$A_a/(2\pi f)$となる．
-速度振幅一定条件と加速度振幅一定条件の入力スペクトルを，同じ掃引範囲と掃引速度で比較し，
-低周波数側で増える変位振幅と1試行100秒の提示時間を考慮して刺激条件を決める．
-
-\subsection{スイープ波を用いた周波数応答推定}
-
-スイープ波では瞬時周波数が時間とともに変わり，COM応答には姿勢制御の遅れが含まれる．
-したがって，各時刻の応答をその時刻の刺激周波数の定常応答とみなすと，
-掃引速度や遅れの影響がゲインと位相の推定に入り得る．
-立位姿勢制御系を計測中に線形時不変系として近似できる場合には，
-同期した刺激とCOM変位の全時系列から周波数応答関数 ( Frequency Response Function: FRF ) を推定する．
-スイープ波に対する周波数領域での逆畳み込みを参考にし\cite{novak2015}，
-同一条件を反復計測したときの推定式として
-
-\begin{equation}
-  \widehat{H}(f)=
-  \frac{\sum_{r=1}^{R}Y_r(f)U_r^{*}(f)}
-       {\sum_{r=1}^{R}|U_r(f)|^2}
-  \label{eq:sweep-frf}
-\end{equation}
-
-を検討する．ここで，$U_r(f)$と$Y_r(f)$は第$r$試行の刺激入力とCOM変位のフーリエ変換，
-$R$は試行数，$^*$は複素共役を表す．
-入力スペクトルが十分に大きい帯域を解析対象とし，
-刺激終了後の応答も含めた記録区間と試行間のばらつきが推定値に及ぼす影響を確認する．
-既知のモデルに同じスイープ波を入力したシミュレーションで，
-100秒の刺激条件でゲインと位相をどの程度再現できるかを調べる．
-計測中の応答変化が疑われる場合には，上昇と下降のスイープを反復し，
-推定した周波数応答の掃引方向への依存性を調べる．
-
-\subsection{視覚フィードバックの立式と同定}
-
-刺激の変位，速度，加速度のどれをモデル入力とするかを検討し，
-その入力が目標重心位置に反映される過程を立式する．
-立式後は，推定したFRFとモデルのFRFを比較する方法に加え，
-実際に提示した刺激時系列をモデルに入力し，計算したCOM変位を実測時系列に当てはめる方法を比較する．
-その後，$T_v$と$\gamma_v$の識別可能性，固定パラメータに対する感度，
-およびICCに基づく同定値の再現性を検証する．
+モデルの検証では，推定に用いた試行と別の試行について，
+予測したCOM応答の振幅と位相を実測と比較する．
+視覚経路の一次遅れが仮定どおりであれば，周波数の上昇に伴い，
+平衡位置の変動は減衰し，位相の遅れが大きくなる．
+COM応答には身体力学と姿勢制御系の周波数特性も含まれるため，
+これらを含むモデル全体で動的応答を検証する．
+また，文献から固定したパラメータと第1段階のゲインをそれぞれ変化させ，
+そのばらつきが$T_v$の推定値に与える影響を調べる．
+同じ計測データに対する$\gamma_v$と$T_v$の同時推定と比較し，
+別試行への予測誤差と反復試行間の推定値のばらつきから段階的同定の有効性を評価する．
 
 \section{結言}
 
-本報告では，支持面を固定したVR実験に向けて，COM位置を制御対象とする立位姿勢モデルを構成した．
-予備実験ではマルチコサイン波に対するCOM応答に低域通過傾向が見られたため，
-速度振幅を一定にしたスイープ波での計測に移行した．
-今後は加速度振幅を一定にした刺激の設計，スイープ波を用いた周波数応答推定，
-および視覚フィードバックの立式を進める．
+本報告では，視覚シーンの移動速度に応じて平衡重心位置が変化する立位姿勢制御モデルを構成した．
+等速刺激に対する定常COM変位から視覚ゲインを求め，そのゲインを固定して
+速度変化に対するCOM応答から時定数を同定する手順を示した．
+今後は，等速刺激で定常応答と線形域を確認した後，速度が変化する刺激で
+一次遅れモデルの妥当性と段階的同定の有効性を検証する．
 
 \bibliographystyle{IEEEtran}
 \bibliography{bib}
