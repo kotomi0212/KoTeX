@@ -44,8 +44,8 @@
     virtual reality ( VR ) visual stimuli.
     Assuming that visual scene velocity relative to the eyes shifts the equilibrium COM position,
     a linear visual feedback model is formulated for a fixed support surface, with a first-order
-    lag as a candidate. A preliminary experiment examines the relationship between visual stimulus
-    velocity and center of pressure ( COP ) displacement and velocity.
+    lag as a candidate. A preliminary experiment examines COM time histories and the relationship
+    between visual stimulus velocity and center of pressure ( COP ) displacement and velocity.
     First, the visual gain is estimated from the relationship between stimulus velocity and
     steady-state COM displacement within a velocity range where a linear approximation is valid.
     Next, the visual gain and postural control parameters taken from the literature are held fixed,
@@ -298,9 +298,30 @@ Sonobe and Miuraは，支持面速度から目標重心位置を生成する一�
 
 \subsection{実験方法}
 
-支持面を固定した床反力計上で立位を保持し，VR空間を身体の前後方向にのみ並進させる．
-視覚刺激ありの条件と，視覚シーンを静止させた無刺激条件の前後方向の足圧中心
-( Center of Pressure: COP ) を比較する．刺激ありのCOP位置を$p(t)$，
+被験者は支持面を固定した床反力計上で立位を保持した．視覚刺激条件では，近接グリッドを配置した
+VR空間を身体の前後方向に並進させ，周波数を上昇させるUpと下降させるDownのスイープを計4試行実施した．
+各試行の刺激時間は100 sとした．4試行で共通のシーンを用い，前壁までの距離を1.5 m，
+格子の間隔を50 cm，線幅を5 cmとした．無刺激条件では，視覚シーンを静止させた状態で100 sの静止立位を計測した．
+いずれの条件でも，計測には床反力計のみを用いた．
+
+刺激速度$v_{\mathrm{VR}}(t)$には，瞬時周波数$f(t)$を時間積分して得た連続位相の正弦波を用いた．
+開始・終了周波数をそれぞれ$f_0$，$f_1$とし，Upでは$f_0<f_1$，Downでは$f_0>f_1$とした．
+刺激開始から0～10 sは周波数を$f_0$に固定し，速度振幅を0から100 mm/sまで上げた．
+10～95 sは速度振幅を100 mm/sに保ち，瞬時周波数を
+\begin{equation}
+  f(t)=f_0\left(\frac{f_1}{f_0}\right)^{(t-10)/85}
+  \label{eq:pilot-sweep-frequency}
+\end{equation}
+に従って対数掃引した．ここで$t$は刺激開始からの経過時間を秒で表す．
+この掃引区間はFig.~\ref{fig:pilot-time-series}の緑色の網掛けに対応する．
+95～100 sは周波数を$f_1$に固定し，速度振幅を100 mm/sから0まで下げた．
+振幅の立ち上げと立ち下げには，各区間の経過時間を$u\in[0,1]$に正規化し，
+5次の滑らかな遷移関数$S(u)=6u^5-15u^4+10u^3$を用いた．
+速度振幅に対する包絡の係数は，立ち上げでは$S(u)$，立ち下げでは$1-S(u)$とした．
+VR空間の変位は速度を1 ms刻みで台形積分して求め，刺激終了後は終了時の位置を保持した．
+
+床反力計のデータから前後方向の足圧中心 ( Center of Pressure: COP ) を算出し，両条件で比較する．
+刺激ありのCOP位置を$p(t)$，
 無刺激条件のCOP平均位置を$p_0$とし，基準からのCOP変位を$\Delta p(t)=p(t)-p_0$とする．
 刺激ありのCOP速度$\dot{p}(t)$は$p(t)$を時間微分して求める．
 
@@ -312,27 +333,24 @@ PD制御の無駄時間の影響を調べる比較では，式\eqref{eq:fixed-ga
 
 \subsection{時刻歴と散布図による比較}
 
-Fig.~\ref{fig:pilot-time-series}では，上から刺激速度$v_{\mathrm{VR}}$，
-基準からのCOP変位$\Delta p$，COP速度$\dot{p}$を共通の時間軸で示す．
-刺激の立ち上がりと方向反転を目印に，COP位置および速度の変化が現れる時刻を調べる．
+Fig.~\ref{fig:pilot-time-series}では，上から前後方向の刺激速度$v_{\mathrm{VR}}$，
+100 sの静止立位時の平均を基準としたCOM変位，COM速度を共通の時間軸で示す．
+網掛けは刺激開始後10～95 sの解析区間を示す．
+刺激の立ち上がりと方向反転を目印に，COM変位および速度の変化が現れる時刻を調べる．
 Fig.~\ref{fig:pilot-cop-position}では刺激速度とCOP変位の対応を，
 Fig.~\ref{fig:pilot-cop-velocity}では刺激速度とCOP速度の対応を調べる．
 また，時間シフトの前後で，点群の直線性と増速時・減速時の差を比較する．
 
 % 実測図の差し替え後に，時刻歴と各散布図で観察された結果をここに追記する．
 
-% 実測図は次のファイル名で fig/ に配置する．
-\begin{figure}[!htbp]
+\begin{figure}[t]
   \centering
-  \pilotplot{pilot_ap_time_series.png}{36mm}{%
-    共通の時間軸で時刻歴の実測図を挿入\\[2mm]
-    上段 $v_{\mathrm{VR}}(t)$\\
-    中段 $\Delta p(t)=p(t)-p_0$\\
-    下段 $\dot{p}(t)$}
-  \caption{Time histories of visual stimulus velocity, baseline-corrected COP displacement, and COP velocity}
+  \includegraphics[width=\columnwidth]{pilot_ap_time_series.pdf}
+  \caption{Anteroposterior time histories of ( a ) visual stimulus velocity, ( b ) center-of-mass ( COM ) displacement relative to the mean during 100 s of quiet standing, and ( c ) COM velocity. The shaded region indicates the analysis interval ( 10--95 s ).}
   \label{fig:pilot-time-series}
 \end{figure}
 
+% 実測散布図は次のファイル名で fig/ に配置する．
 \begin{figure}[!htbp]
   \centering
   \pilotplot{pilot_ap_cop_displacement.png}{20mm}{%
@@ -361,7 +379,7 @@ $v_{\mathrm{rel}}$から$\dot{\bar{x}}_b$への伝達関数は$\gamma_v s/(1+T_v
 例えば，一次遅れモデルで刺激の周波数が折点周波数より十分高ければ，
 相対速度から平衡重心位置の変化速度へのゲインは$\gamma_v/T_v$に近づく．
 位置への定常ゲイン$\gamma_v$は，等速刺激に対する定常変位から求める．
-実測したCOP速度には足関節トルクと身体力学の影響が含まれるため，
+算出したCOP速度には足関節トルクと身体力学の影響が含まれるため，
 COPの散布図は比例近似の成立範囲や応答の時間依存性を調べる指標として用いる．
 
 時間シフト後も増速時と減速時に系統的な差が残る場合，
@@ -603,7 +621,7 @@ ICCは測定の再現性を表す指標であり，モデルの正しさや推�
 \section{結言}
 
 本報告では，視覚シーンの移動速度に応じて平衡重心位置が変化する立位姿勢制御モデルを構成した．
-予備実験では，前後方向の視覚刺激速度とCOP変位・速度の時刻歴および散布図を用い，
+予備実験では，前後方向の視覚刺激速度とCOM応答の時刻歴，および視覚刺激速度とCOP応答の散布図を用い，
 刺激と応答の時間的な対応および比例近似を検討するための比較方法を示した．
 等速刺激に対する定常COM変位から視覚ゲインを求め，そのゲインを固定して
 速度変化に対するCOM応答から時定数を同定する手順を示した．
