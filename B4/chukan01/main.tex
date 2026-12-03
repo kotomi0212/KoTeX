@@ -385,6 +385,38 @@ COPの散布図は比例近似の成立範囲や応答の時間依存性を調�
 時間シフト後も増速時と減速時に系統的な差が残る場合，
 視覚経路や姿勢制御系の動特性を含むモデルで検証する．
 PD制御の無駄時間は閉ループ内にあるため，時間シフトによる比較はその影響の近似的な確認である．
+
+この比較では，VR空間の前後方向の並進速度$v_{\mathrm{VR}}=\dot{X}_{\mathrm{VR}}$と
+平衡重心位置の変化速度$\dot{\bar{x}}_b$の間に比例関係を仮定する．
+固定支持面における身体力学モデルの伝達関数を
+\begin{equation}
+  B(s)=\frac{1}{(J_b/l_b+m_b l_b)s^2-m_b g}
+  \label{eq:pilot-body-transfer}
+\end{equation}
+とする．遅れを含むPD制御を組み合わせると，$\dot{\bar{x}}_b$を入力，
+COM変位$x_b$を出力とする伝達関数は
+\begin{equation}
+  CB(s)=\frac{k_p B(s)e^{-t_d s}}
+    {s\bigl[1+(k_p+k_d s)B(s)e^{-t_d s}\bigr]}
+  \label{eq:pilot-cb-transfer}
+\end{equation}
+となる．視覚フィードバックに関するパラメータを除き，
+Sonobe and Miura\cite{sonobe2025}が同定した値を用いる．
+初期値をゼロとし，逆伝達関数
+\begin{equation}
+  \bigl[CB(s)\bigr]^{-1}
+  =\frac{s e^{t_d s}}{k_p B(s)}+s+\frac{k_d}{k_p}s^2
+  \label{eq:pilot-cb-inverse}
+\end{equation}
+を用いて，COM変位から平衡重心位置の変化速度を
+\begin{equation}
+  \mathcal{L}[\dot{\bar{x}}_b](s)
+    =\bigl[CB(s)\bigr]^{-1}\mathcal{L}[x_b](s)
+  \label{eq:pilot-equilibrium-velocity}
+\end{equation}
+により求める．各時刻$t_i$のVR空間の前後方向の並進速度$v_{\mathrm{VR}}(t_i)$と
+平衡重心位置の変化速度$\dot{\bar{x}}_b(t_i)$を対応させ，前者を横軸，後者を縦軸とする散布図に示す．
+
 この比較を踏まえ，\ref{sec:future-work}節では，等速刺激と速度が変化する刺激を用いる同定手順を示す．
 
 \section{今後の方針}
