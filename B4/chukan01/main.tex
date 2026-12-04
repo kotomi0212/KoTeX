@@ -6,13 +6,6 @@
 \usepackage{graphicx}
 \graphicspath{{fig/}}
 
-% Display the plot when supplied, otherwise show its intended contents.
-\newcommand{\pilotplot}[3]{%
-  \IfFileExists{fig/#1}{\includegraphics[width=\columnwidth]{#1}}{%
-    \fbox{\parbox[c][#2][c]{0.88\columnwidth}{\centering\footnotesize #3}}%
-  }%
-}
-
 \setcounter{topnumber}{100}
 \setcounter{totalnumber}{100}
 \renewcommand{\topfraction}{0.67}
@@ -298,6 +291,15 @@ Sonobe and Miuraは，支持面速度から目標重心位置を生成する一�
 
 \subsection{実験方法}
 
+Fig.~\ref{fig:experimental-setup}に実験システムと実験の様子を示す．
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{jikken.pdf}
+  \caption{Experimental setup for visual stimulation and standing balance measurement}
+  \label{fig:experimental-setup}
+\end{figure}
+
 被験者は支持面を固定した床反力計上で立位を保持した．視覚刺激条件では，近接グリッドを配置した
 VR空間を身体の前後方向に並進させ，周波数を上昇させるUpと下降させるDownのスイープを計4試行実施した．
 各試行の刺激時間は100 sとした．4試行で共通のシーンを用い，前壁までの距離を1.5 m，
@@ -331,17 +333,18 @@ PD制御の無駄時間の影響を調べる比較では，式\eqref{eq:fixed-ga
 
 \section{予備実験結果の考察}
 
-\subsection{時刻歴と散布図による比較}
+\subsection{時刻歴と応答関係の比較}
 
 Fig.~\ref{fig:pilot-time-series}では，上から前後方向の刺激速度$v_{\mathrm{VR}}$，
 100 sの静止立位時の平均を基準としたCOM変位，COM速度を共通の時間軸で示す．
 網掛けは刺激開始後10～95 sの解析区間を示す．
 刺激の立ち上がりと方向反転を目印に，COM変位および速度の変化が現れる時刻を調べる．
-Fig.~\ref{fig:pilot-cop-position}では刺激速度とCOP変位の対応を，
-Fig.~\ref{fig:pilot-cop-velocity}では刺激速度とCOP速度の対応を調べる．
-また，時間シフトの前後で，点群の直線性と増速時・減速時の差を比較する．
+Fig.~\ref{fig:visual-velocity-target-velocity}とFig.~\ref{fig:visual-velocity-target-displacement}に，
+刺激速度に対する平衡重心速度と平衡重心変位の関係を概念図として示す．
+実測応答との比較では，刺激速度とCOP変位・速度の対応を調べ，
+時間シフトの前後で比例近似の成立範囲や増速時・減速時の差を検討する．
 
-% 実測図の差し替え後に，時刻歴と各散布図で観察された結果をここに追記する．
+% 時刻歴と実測応答で観察された結果をここに追記する．
 
 \begin{figure}[t]
   \centering
@@ -350,23 +353,19 @@ Fig.~\ref{fig:pilot-cop-velocity}では刺激速度とCOP速度の対応を調�
   \label{fig:pilot-time-series}
 \end{figure}
 
-% 実測散布図は次のファイル名で fig/ に配置する．
-\begin{figure}[!htbp]
+% 刺激速度と平衡重心応答の関係を示す概念図．
+\begin{figure}[t]
   \centering
-  \pilotplot{pilot_ap_cop_displacement.png}{20mm}{%
-    COP変位の実測散布図を挿入\\[2mm]
-    横軸 $v_{\mathrm{VR}}$ \qquad 縦軸 $\Delta p$}
-  \caption{Baseline-corrected COP displacement versus anteroposterior visual stimulus velocity}
-  \label{fig:pilot-cop-position}
+  \includegraphics[width=\columnwidth]{onisi2.pdf}
+  \caption{Equilibrium COM velocity versus visual stimulus velocity}
+  \label{fig:visual-velocity-target-velocity}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[t]
   \centering
-  \pilotplot{pilot_ap_cop_velocity.png}{20mm}{%
-    COP速度の実測散布図を挿入\\[2mm]
-    横軸 $v_{\mathrm{VR}}$ \qquad 縦軸 $\dot{p}$}
-  \caption{COP velocity versus anteroposterior visual stimulus velocity}
-  \label{fig:pilot-cop-velocity}
+  \includegraphics[width=\columnwidth]{onisi.pdf}
+  \caption{Equilibrium COM displacement versus visual stimulus velocity}
+  \label{fig:visual-velocity-target-displacement}
 \end{figure}
 
 \subsection{線形モデルとの対応}
@@ -374,12 +373,6 @@ Fig.~\ref{fig:pilot-cop-velocity}では刺激速度とCOP速度の対応を調�
 モデル上では，刺激速度に対する平衡重心位置の変化速度$\dot{\bar{x}}_b$の関係に着目する．
 
 Fig.~\ref{fig:visual-velocity-target-velocity}に，視覚刺激速度に対する目標速度を示す．
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{onisi2.pdf}
-  \caption{Equilibrium COM velocity versus visual stimulus velocity}
-  \label{fig:visual-velocity-target-velocity}
-\end{figure}
 
 式\eqref{eq:visual-filter}の一次遅れモデルでは，初期値をゼロとしたとき，
 $v_{\mathrm{rel}}$から$\dot{\bar{x}}_b$への伝達関数は$\gamma_v s/(1+T_v s)$となる．
@@ -429,12 +422,6 @@ PD制御の無駄時間は閉ループ内にあるため，時間シフトによ
 
 
 Fig.~\ref{fig:visual-velocity-target-displacement}に，視覚刺激速度に対する目標変位を示す．
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{onisi.pdf}
-  \caption{Equilibrium COM displacement versus visual stimulus velocity}
-  \label{fig:visual-velocity-target-displacement}
-\end{figure}
 
 Dokkaらによる応答ゲインの速度依存性\cite{dokka2010}と，
 Lestienneらによる高速側の応答の飽和\cite{lestienne1977}を踏まえ，
@@ -530,7 +517,7 @@ COM制御が支配的な0.7 Hz以下を候補帯域とし\cite{sonobe2025}，
 
 \subsubsection*{実験システムと計測}
 
-Fig.~\ref{fig:experimental-setup}に実験システムと実験の様子を示す．
+予備実験と同様に，Fig.~\ref{fig:experimental-setup}の実験システムを用いる．
 被験者はヘッドマウントディスプレイMeta Quest 3 ( Meta Platforms Technologies, USA ) を装着し，
 固定した床反力計上で立位を保持する．格子状のVR空間を前後方向へ並進させ，
 床反力とモーメントを計測し，COM変位の推定に用いる．
@@ -538,12 +525,6 @@ HMDの位置計測と頭部IMUによる補助計測を併用し，
 頭部の位置と加速度を記録する予定である．
 刺激の実際の提示速度と時刻を記録し，床反力計のデータと同期する．
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{jikken.pdf}
-  \caption{Experimental setup for visual stimulation and standing balance measurement}
-  \label{fig:experimental-setup}
-\end{figure}
 
 記録したVR空間速度，床反力・モーメント，HMD位置および頭部IMUの時系列を同期する．
 Sonobe and Miuraの方法\cite{sonobe2025}を参考に，固定支持面の条件に対応する力学関係からCOM変位を推定する予定である．
@@ -639,7 +620,7 @@ ICCは測定の再現性を表す指標であり，モデルの正しさや推�
 \section{結言}
 
 本報告では，視覚シーンの移動速度に応じて平衡重心位置が変化する立位姿勢制御モデルを構成した．
-予備実験では，前後方向の視覚刺激速度とCOM応答の時刻歴，および視覚刺激速度とCOP応答の散布図を用い，
+予備実験では，前後方向の視覚刺激速度とCOM応答の時刻歴，および視覚刺激速度と平衡重心応答の関係を示す概念図を用い，
 刺激と応答の時間的な対応および比例近似を検討するための比較方法を示した．
 等速刺激に対する定常COM変位から視覚ゲインを求め，そのゲインを固定して
 速度変化に対するCOM応答から時定数を同定する手順を示した．
