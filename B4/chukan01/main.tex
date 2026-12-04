@@ -372,6 +372,15 @@ Fig.~\ref{fig:pilot-cop-velocity}では刺激速度とCOP速度の対応を調�
 \subsection{線形モデルとの対応}
 
 モデル上では，刺激速度に対する平衡重心位置の変化速度$\dot{\bar{x}}_b$の関係に着目する．
+
+Fig.~\ref{fig:visual-velocity-target-velocity}に，視覚刺激速度に対する目標速度を示す．
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{onisi2.pdf}
+  \caption{Equilibrium COM velocity versus visual stimulus velocity}
+  \label{fig:visual-velocity-target-velocity}
+\end{figure}
+
 式\eqref{eq:visual-filter}の一次遅れモデルでは，初期値をゼロとしたとき，
 $v_{\mathrm{rel}}$から$\dot{\bar{x}}_b$への伝達関数は$\gamma_v s/(1+T_v s)$となる．
 眼の並進の寄与が小さい範囲では，提示速度$v_{\mathrm{VR}}$を近似入力とする．
@@ -417,6 +426,15 @@ PD制御の無駄時間は閉ループ内にあるため，時間シフトによ
 \end{equation}
 となる．添字$\mathrm{ss}$は定常値を表す．この関係に$T_v$は現れず，
 定常データだけから時定数を同定することはできない．
+
+
+Fig.~\ref{fig:visual-velocity-target-displacement}に，視覚刺激速度に対する目標変位を示す．
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{onisi.pdf}
+  \caption{Equilibrium COM displacement versus visual stimulus velocity}
+  \label{fig:visual-velocity-target-displacement}
+\end{figure}
 
 Dokkaらによる応答ゲインの速度依存性\cite{dokka2010}と，
 Lestienneらによる高速側の応答の飽和\cite{lestienne1977}を踏まえ，
