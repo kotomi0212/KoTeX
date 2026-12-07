@@ -6,20 +6,13 @@
 \usepackage{graphicx}
 \graphicspath{{fig/}}
 
-% Display the plot when supplied, otherwise show its intended contents.
-\newcommand{\pilotplot}[3]{%
-  \IfFileExists{fig/#1}{\includegraphics[width=\columnwidth]{#1}}{%
-    \fbox{\parbox[c][#2][c]{0.88\columnwidth}{\centering\footnotesize #3}}%
-  }%
-}
-
 \setcounter{topnumber}{100}
 \setcounter{totalnumber}{100}
 \renewcommand{\topfraction}{0.67}
 \renewcommand{\textfraction}{0.25}
 
-\title{VR視覚刺激に対する立位姿勢応答を用いた\\視覚フィードバック特性の同定}
-\etitle{Identification of Visual Feedback Characteristics Using Standing Postural Responses to VR Visual Stimuli}
+\title{VR視覚刺激に対する立位姿勢応答を用いた\\視覚フィードバックモデルの構築}
+\etitle{Construction of a Visual Feedback Model Using Standing Postural Responses to VR Visual Stimuli}
 
 \author{髙橋研究室 学部4年 瀬口 ことみ}
 \eauthor{Kotomi SEGUCHI}
@@ -39,18 +32,17 @@
   \maketitle
 
   \begin{abstract}
-    This study proposes a two-stage method for identifying visual feedback characteristics
-    in a standing postural control model using center of mass ( COM ) responses to
-    virtual reality ( VR ) visual stimuli.
-    Assuming that visual scene velocity relative to the eyes shifts the equilibrium COM position,
-    a linear visual feedback model is formulated for a fixed support surface, with a first-order
-    lag as a candidate. A preliminary experiment examines COM time histories and the relationship
-    between visual stimulus velocity and center of pressure ( COP ) displacement and velocity.
-    First, the visual gain is estimated from the relationship between stimulus velocity and
-    steady-state COM displacement within a velocity range where a linear approximation is valid.
-    Next, the visual gain and postural control parameters taken from the literature are held fixed,
-    and the time constant of the visual pathway is estimated by fitting the model to
-    frequency response functions obtained from COM responses to time-varying velocity stimuli.
+    This study aims to construct a visual feedback model that describes changes in the
+    equilibrium center of mass ( COM ) position induced by virtual reality ( VR ) visual stimuli
+    during standing on a fixed support surface. A preliminary experiment using velocity sweeps
+    did not reveal a clear proportional relationship between stimulus velocity and the estimated
+    equilibrium COM velocity; linear regression yielded a low coefficient of determination.
+    This result may reflect frequency-dependent response dynamics as well as variability in
+    small responses, and does not by itself establish nonlinearity of the visual pathway.
+    Therefore, constant-velocity stimuli are planned to examine the relationship between
+    stimulus velocity and steady-state COM displacement. If a linear range is identified,
+    its slope will be used to estimate the visual gain. Dynamic responses will then be used
+    to examine a first-order lag model with the gain held fixed.
 
     \textbf{\textit{Keywords}}: postural control, visual feedback, virtual reality, optic flow, system identification
   \end{abstract}
@@ -162,17 +154,16 @@ Assl\"anderらはVR内の視覚シーンの傾斜に対するCOM応答から感�
 振幅や位相への寄与を分離して評価できるかが，本研究で扱う同定上の課題となる．
 さらに，視覚刺激に対する応答ゲインには刺激速度への依存性が報告されているため\cite{dokka2010}，
 線形近似が成立する速度域を確認する必要がある．
-そこで本研究では，等速刺激に対する定常COM変位から視覚ゲインを求め，
-その値を固定して速度が変化する刺激への応答から時定数を推定することで，
-平衡位置を生成する視覚経路を段階的に同定する．
+本報告では，まず刺激速度と平衡重心応答の比例関係を仮定し，
+スイープ刺激を用いた予備実験から，その妥当性とモデル化に必要な検討事項を整理する．
 
 \subsection{研究目的}
 
 本研究の目的は，VR視覚刺激に対する立位時のCOM応答を用いて，
-平衡重心位置を生成する視覚経路のゲイン$\gamma_v$と時定数$T_v$を段階的に同定する手法を構築することである．
-等速刺激に対する定常応答から$\gamma_v$を推定し，次いで，速度が変化する刺激の応答から
-$T_v$を推定する．各段階の同定対象を一つに絞ることで，パラメータ間の影響を抑え，
-推定精度の向上を図る．
+視覚刺激による平衡重心位置の変化を表現する視覚フィードバックモデルを構築することである．
+支持面を固定して視覚刺激を与えることで，支持面加速度による慣性力の影響を分離し，
+視覚刺激と平衡重心応答の関係を検討する．予備実験で仮定したモデルと実測応答を比較し，
+その結果を踏まえてモデル構造とパラメータの同定方法を検討する．
 
 \section{立位姿勢制御モデル}
 
@@ -193,18 +184,19 @@ COMと眼の実験室座標を$X_b$と$X_e$，台車座標を$x_b$と$x_e$とす
   \label{eq:coordinate-transform}
 \end{equation}
 である．足関節からCOMおよび眼までの棒に沿った距離を$l_b$と$l_e$とする．
-位置関係の近似としてCOMを棒の中点，眼を上端に置き，$l_e=2l_b$と仮定する．
+眼は身体リンクとともに回転するとし，COMがリンクの中点にあるとは仮定しない．
 鉛直からの傾斜角を$\theta$とすると，相似関係より，
 \begin{equation}
-  x_b=l_b\sin\theta,\quad x_e=l_e\sin\theta=2x_b
+  x_b=l_b\sin\theta,\quad x_e=l_e\sin\theta=\frac{l_e}{l_b}x_b
   \label{eq:eye-com-geometry}
 \end{equation}
-となる．係数2は本研究の幾何学的近似であり，質量分布まで一様な棒と仮定するものではない．
+となる．眼位置とCOM位置の比は距離比$l_e/l_b$で決まり，$l_e=2l_b$の場合に限って$x_e=2x_b$となる．
+眼までの距離$l_e$は，COMまでの距離$l_b$と区別して設定する．
 
 \begin{figure}[t]
   \centering
   % The source SVG also shows a two-link model in its right half.
-  \includegraphics[trim=0 0 144bp 0,clip,width=0.72\columnwidth]{sonobe2025.pdf}
+  \includegraphics[trim=0 0 144bp 0,clip,width=0.7\linewidth]{sonobe2025.pdf}
   \caption{Single-link inverted pendulum model of Sonobe and Miura\cite{sonobe2025}}
   \label{fig:single-link-model}
 \end{figure}
@@ -243,7 +235,7 @@ Sonobe and Miuraは，支持面速度から目標重心位置を生成する一�
 \end{equation}
 を用いた\cite{sonobe2025}．$\gamma_v$は速度から目標位置へのゲイン，$T_v$は時定数である．
 一方，Lestienneらは，視覚空間を水平並進させると身体がその移動方向へ傾くことを示した\cite{lestienne1977}．
-本研究では，この知見を踏まえ，眼を基準とした空間の並進速度によって平衡重心位置が変化すると仮定する．
+台車条件の入力を視覚刺激として解釈するため，眼を基準とした空間の並進速度と台車速度の関係を整理する．
 
 眼の位置を原点とし，軸の向きを実験室座標系と平行に保った座標系を考える．
 周囲の壁や格子模様が静止していても，
@@ -255,10 +247,10 @@ Sonobe and Miuraは，支持面速度から目標重心位置を生成する一�
   \label{eq:relative-velocity}
 \end{equation}
 となる．これは空間の相対並進速度であり，網膜上の像の角速度とは区別する．
-眼や頭部の回転は本モデルでは扱わない．
+この台車条件の説明では，眼や頭部の回転は扱わない．
 静止空間を見る台車条件では，式\eqref{eq:coordinate-transform}と式\eqref{eq:eye-com-geometry}より，
 \begin{equation}
-  v_{\mathrm{rel}}=-\dot{X}_s-2\dot{x}_b
+  v_{\mathrm{rel}}=-\dot{X}_s-\frac{l_e}{l_b}\dot{x}_b
   \label{eq:relative-cart}
 \end{equation}
 となる．身体動揺による速度成分が小さい場合には$v_{\mathrm{rel}}\simeq-\dot{X}_s$となり，
@@ -271,40 +263,39 @@ Sonobe and Miuraは，支持面速度から目標重心位置を生成する一�
 
 \subsubsection{固定支持面とVR視覚刺激への変換}
 
-支持面を固定し，実験室座標系に対するVR空間の並進速度を$v_{\mathrm{VR}}=V_{\mathrm{env}}$として与える．
-頭部の並進を描画に反映する条件では，$\dot{X}_s=0$より，
+支持面を固定したVR条件では，VRから与える空間の並進速度$V_{\mathrm{VR}}$を，
+視覚経路への入力としてそのまま用いる．前項の眼位置・速度に関する座標変換は台車条件についての議論であり，
+本VRモデルでは提示速度から眼の移動速度を差し引く補正は行わない．
+まず，検討対象とする速度域で視覚フィードバックが線形であると仮定する．
+その動特性の候補を一次遅れとすると，
 \begin{equation}
-  v_{\mathrm{rel}}=v_{\mathrm{VR}}-2\dot{x}_b
-  \label{eq:relative-vr}
-\end{equation}
-となる．まず，検討対象とする速度域で視覚フィードバックが線形であると仮定する．
-その動特性の候補を一次遅れとし，式\eqref{eq:visual-relative-filter}に相対速度を代入すると，
-\begin{equation}
-  T_v\dot{\bar{x}}_b+\bar{x}_b
-  =\gamma_v\left(v_{\mathrm{VR}}-2\dot{x}_b\right)
+  T_v\dot{\bar{x}}_b+\bar{x}_b=\gamma_v V_{\mathrm{VR}}
   \label{eq:visual-filter}
 \end{equation}
-を得る．Fig.~\ref{fig:visual-path}に，刺激速度から平衡重心位置の変化速度への比例関係を仮定した場合の
-ブロック線図を示す．
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{block_tousoku.pdf}
-  \caption{Block diagram assuming that the rate of change of the equilibrium COM position is proportional to the visual stimulus velocity}
-  \label{fig:visual-path}
-\end{figure*}
+を得る．
 
 \section{予備実験}
 
 \subsection{実験方法}
 
-被験者は支持面を固定した床反力計上で立位を保持した．視覚刺激条件では，近接グリッドを配置した
-VR空間を身体の前後方向に並進させ，周波数を上昇させるUpと下降させるDownのスイープを計4試行実施した．
+Fig.~\ref{fig:experimental-setup}に実験システムと実験の様子を示す．
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{jikken.pdf}
+  \caption{Experimental setup for visual stimulation and standing balance measurement}
+  \label{fig:experimental-setup}
+\end{figure}
+
+健常男性3名 ( A，B，C ) を対象とし，被験者は支持面を固定した床反力計上で立位を保持した．
+視覚刺激条件では，近接グリッドを配置した
+VR空間を身体の前後方向に並進させ，周波数を上昇させるUpと下降させるDownのスイープを各被験者4試行，計12試行実施した．
+掃引条件は0.108から0.232 Hz，0.232から0.108 Hz，0.232から0.500 Hz，0.500から0.232 Hzの4条件とした．
 各試行の刺激時間は100 sとした．4試行で共通のシーンを用い，前壁までの距離を1.5 m，
 格子の間隔を50 cm，線幅を5 cmとした．無刺激条件では，視覚シーンを静止させた状態で100 sの静止立位を計測した．
 いずれの条件でも，計測には床反力計のみを用いた．
 
-刺激速度$v_{\mathrm{VR}}(t)$には，瞬時周波数$f(t)$を時間積分して得た連続位相の正弦波を用いた．
+刺激速度$V_{\mathrm{VR}}(t)$には，瞬時周波数$f(t)$を時間積分して得た連続位相の正弦波を用いた．
 開始・終了周波数をそれぞれ$f_0$，$f_1$とし，Upでは$f_0<f_1$，Downでは$f_0>f_1$とした．
 刺激開始から0～10 sは周波数を$f_0$に固定し，速度振幅を0から100 mm/sまで上げた．
 10～95 sは速度振幅を100 mm/sに保ち，瞬時周波数を
@@ -320,28 +311,105 @@ VR空間を身体の前後方向に並進させ，周波数を上昇させるUp�
 速度振幅に対する包絡の係数は，立ち上げでは$S(u)$，立ち下げでは$1-S(u)$とした．
 VR空間の変位は速度を1 ms刻みで台形積分して求め，刺激終了後は終了時の位置を保持した．
 
-床反力計のデータから前後方向の足圧中心 ( Center of Pressure: COP ) を算出し，両条件で比較する．
-刺激ありのCOP位置を$p(t)$，
-無刺激条件のCOP平均位置を$p_0$とし，基準からのCOP変位を$\Delta p(t)=p(t)-p_0$とする．
-刺激ありのCOP速度$\dot{p}(t)$は$p(t)$を時間微分して求める．
+\subsection{平衡重心応答の復元と回帰解析}
 
-VR空間の並進速度$v_{\mathrm{VR}}$とCOPの時系列を同期し，同時刻の値を対応させる．
-PD制御の無駄時間の影響を調べる比較では，式\eqref{eq:fixed-gains}の$t_d$を用い，
-刺激時刻$t$に応答の$t+t_d$における値を対応させる．
+COM位置から100 sの静止立位時の平均を引いて$\Delta x_b(t)$とし，
+遮断周波数0.70 Hzのローパスフィルタで平滑化した．
+Fig.~\ref{fig:visual-path}に，視覚刺激速度と平衡重心速度の比例関係を仮定した，
+線形仮定に基づくブロック線図を示す．図中の$\dot{X}_{\mathrm{VR}}$は本文の$V_{\mathrm{VR}}$と同じ並進速度を表す．
+予備実験の解析では，この図に示す重力補償を含まないPD制御モデルを用いた．
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{block_tousoku.pdf}
+  \caption{Block diagram under the linear assumption that equilibrium COM velocity is proportional to visual stimulus velocity}
+  \label{fig:visual-path}
+\end{figure*}
+
+身体力学の伝達関数を$P(s)$とし，$A=J_b/l_b+m_b l_b$とおくと，
+\begin{equation}
+  P(s)=\frac{1}{As^2-m_b g}
+  \label{eq:pilot-plant}
+\end{equation}
+である．COM変位と平衡重心変位のラプラス変換をそれぞれ$X_b(s)$，$\bar{X}_b(s)$とすると，
+図のPD制御器とフィードバック経路より，
+\begin{equation}
+  X_b(s)=P(s)e^{-t_d s}
+  \left[k_p\bar{X}_b(s)-(k_p+k_d s)X_b(s)\right]
+  \label{eq:pilot-loop}
+\end{equation}
+となる．これを整理すると，平衡重心変位からCOM変位への閉ループ伝達関数は，
+\begin{equation}
+  \begin{split}
+  CP(s)&=\frac{X_b(s)}{\bar{X}_b(s)}
+       =\frac{k_pP(s)e^{-t_d s}}{1+(k_p+k_d s)P(s)e^{-t_d s}}\\
+       &=\frac{k_p e^{-t_d s}}{As^2-m_b g+(k_p+k_d s)e^{-t_d s}}
+  \end{split}
+  \label{eq:pilot-transfer}
+\end{equation}
+となる．ここで$CP(s)$は閉ループ伝達関数の名称である．その逆系は，
+\begin{equation}
+  CP^{-1}(s)=1+\frac{k_d}{k_p}s+\frac{As^2-m_b g}{k_p}e^{t_d s}
+  \label{eq:pilot-inverse-transfer}
+\end{equation}
+である．平滑化したCOM変位にこの逆系を適用し，時間領域で次式により平衡重心変位を復元した．
+\begin{equation}
+  \begin{split}
+  \Delta\bar{x}_b(t)={}&\Delta x_b(t)+\frac{k_d}{k_p}\Delta\dot{x}_b(t)\\
+  &+\frac{A\Delta\ddot{x}_b(t+t_d)-m_b g\Delta x_b(t+t_d)}{k_p}
+  \end{split}
+  \label{eq:pilot-inverse}
+\end{equation}
+を用いた．制御パラメータにはSonobe and Miura\cite{sonobe2025}の同定値に基づき，
+$k_p=10.53A$，$k_d=3.97A$，$t_d=0.155\,\mathrm{s}$を用いた．
+係数10.53と3.97の単位は，それぞれ$\mathrm{s}^{-2}$と$\mathrm{s}^{-1}$である．
+平衡重心速度は式\eqref{eq:pilot-inverse}を時間微分して求めた．
+初期値をゼロとすると，COM変位から平衡重心速度への逆系は
+\begin{equation}
+  \begin{split}
+  s CP^{-1}(s)
+    &=s+\frac{k_d}{k_p}s^2+\frac{s(As^2-m_b g)}{k_p}e^{t_d s}
+  \end{split}
+  \label{eq:pilot-cb-inverse}
+\end{equation}
+であり，平衡重心速度のラプラス変換は$s CP^{-1}(s) X_b(s)$と表される．
+これは時間を進めたCOM応答を用いるオフライン解析であり，
+式\eqref{eq:torque}の重力補償を含むモデルおよび今後の同定で用いる式\eqref{eq:fixed-gains}のパラメータとは区別する．
+
+各試行について刺激開始後10～94 sから2 s間隔で43点を抽出し，
+同時刻のVR刺激速度$u_i$と推定平衡重心変位または速度$y_i$を対応させた．
+切片を含む直線$\hat{y}_i=a u_i+b$を最小二乗法で当てはめ，
+傾き$a$と決定係数
+\begin{equation}
+  R^2=1-\frac{\sum_i(y_i-\hat{y}_i)^2}{\sum_i(y_i-\bar{y})^2}
+  \label{eq:pilot-r-squared}
+\end{equation}
+を試行ごとに求めた．$\bar{y}$は43点の平均値である．
+位置の傾きを$a_x$としてmsで，速度の傾きを$a_v$として無次元で示す．
+$a_x$はスイープ中の同時刻の回帰係数であり，等速刺激の定常ゲイン$\gamma_v$の推定値とは区別する．
 
 \section{予備実験結果の考察}
 
-\subsection{時刻歴と散布図による比較}
+\subsection{時刻歴と応答関係の比較}
 
-Fig.~\ref{fig:pilot-time-series}では，上から前後方向の刺激速度$v_{\mathrm{VR}}$，
+Fig.~\ref{fig:pilot-time-series}では，上から前後方向の刺激速度$V_{\mathrm{VR}}$，
 100 sの静止立位時の平均を基準としたCOM変位，COM速度を共通の時間軸で示す．
 網掛けは刺激開始後10～95 sの解析区間を示す．
 刺激の立ち上がりと方向反転を目印に，COM変位および速度の変化が現れる時刻を調べる．
-Fig.~\ref{fig:pilot-cop-position}では刺激速度とCOP変位の対応を，
-Fig.~\ref{fig:pilot-cop-velocity}では刺激速度とCOP速度の対応を調べる．
-また，時間シフトの前後で，点群の直線性と増速時・減速時の差を比較する．
+Fig.~\ref{fig:visual-velocity-target-velocity}とFig.~\ref{fig:visual-velocity-target-displacement}に，
+刺激速度に対する推定平衡重心速度と推定平衡重心変位の散布図を示す．
+これらは被験者Cの0.232から0.500 Hzへの掃引条件を示す．
 
-% 実測図の差し替え後に，時刻歴と各散布図で観察された結果をここに追記する．
+予備実験では，視覚刺激速度に対する推定平衡重心速度に明瞭な比例関係は認められず，
+全12試行の回帰結果をTable~\ref{tab:pilot-regression}に示す．
+位置の$R^2$は0.003～0.194，中央値0.037，
+速度の$R^2$は0.001未満～0.149，中央値0.016であった．
+位置の$R^2$が最大となったのは被験者Cの0.232から0.500 Hzの条件であり，
+速度では同被験者の0.500から0.232 Hzの条件であった．
+位置・速度ともに傾きの符号は試行間で一致せず，
+同時刻の刺激速度に対する単一の比例係数では，応答のばらつきを十分に説明できなかった．
+ただし，速度応答が小さい場合には，自発動揺や計測・推定誤差の相対的な寄与が大きくなる可能性があり，
+応答の大きさと無刺激条件でのばらつきも併せて評価する必要がある．
 
 \begin{figure}[t]
   \centering
@@ -350,87 +418,94 @@ Fig.~\ref{fig:pilot-cop-velocity}では刺激速度とCOP速度の対応を調�
   \label{fig:pilot-time-series}
 \end{figure}
 
-% 実測散布図は次のファイル名で fig/ に配置する．
-\begin{figure}[!htbp]
+% 刺激速度と推定平衡重心応答の散布図．
+\begin{figure}[t]
   \centering
-  \pilotplot{pilot_ap_cop_displacement.png}{20mm}{%
-    COP変位の実測散布図を挿入\\[2mm]
-    横軸 $v_{\mathrm{VR}}$ \qquad 縦軸 $\Delta p$}
-  \caption{Baseline-corrected COP displacement versus anteroposterior visual stimulus velocity}
-  \label{fig:pilot-cop-position}
+  \includegraphics[width=\columnwidth]{onisi2.pdf}
+  \caption{Equilibrium COM velocity versus visual stimulus velocity}
+  \label{fig:visual-velocity-target-velocity}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[t]
   \centering
-  \pilotplot{pilot_ap_cop_velocity.png}{20mm}{%
-    COP速度の実測散布図を挿入\\[2mm]
-    横軸 $v_{\mathrm{VR}}$ \qquad 縦軸 $\dot{p}$}
-  \caption{COP velocity versus anteroposterior visual stimulus velocity}
-  \label{fig:pilot-cop-velocity}
+  \includegraphics[width=\columnwidth]{onisi.pdf}
+  \caption{Equilibrium COM displacement versus visual stimulus velocity}
+  \label{fig:visual-velocity-target-displacement}
 \end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Trial-wise linear regression of estimated equilibrium COM responses against visual stimulus velocity ( 43 samples per trial )}
+  \label{tab:pilot-regression}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \resizebox{0.98\linewidth}{!}{%
+  \begin{tabular}{clrrrr}
+    \hline
+    Subject & Sweep [Hz] & $a_x$ [ms] & $R_x^2$ & $a_v$ & $R_v^2$ \\
+    \hline
+    A & $0.108\to0.232$ & $+0.86$ & 0.024 & $+0.0010$ & 0.002 \\
+    A & $0.232\to0.108$ & $+2.12$ & 0.048 & $+0.0050$ & 0.037 \\
+    A & $0.232\to0.500$ & $+1.40$ & 0.038 & $+0.0019$ & 0.004 \\
+    A & $0.500\to0.232$ & $-1.60$ & 0.036 & $-0.0073$ & 0.057 \\
+    B & $0.108\to0.232$ & $+1.18$ & 0.006 & $+0.0004$ & $<0.001$ \\
+    B & $0.232\to0.108$ & $+3.82$ & 0.145 & $+0.0019$ & 0.014 \\
+    B & $0.232\to0.500$ & $+0.74$ & 0.006 & $+0.0013$ & 0.017 \\
+    B & $0.500\to0.232$ & $+2.35$ & 0.057 & $+0.0045$ & 0.063 \\
+    C & $0.108\to0.232$ & $-2.49$ & 0.031 & $+0.0037$ & 0.041 \\
+    C & $0.232\to0.108$ & $-5.25$ & 0.152 & $+0.0016$ & 0.004 \\
+    C & $0.232\to0.500$ & $-5.63$ & 0.194 & $-0.0027$ & 0.016 \\
+    C & $0.500\to0.232$ & $+0.90$ & 0.003 & $+0.0133$ & 0.149 \\
+    \hline
+  \end{tabular}%
+  }
+\end{table}
 
 \subsection{線形モデルとの対応}
 
 モデル上では，刺激速度に対する平衡重心位置の変化速度$\dot{\bar{x}}_b$の関係に着目する．
+
+Fig.~\ref{fig:visual-velocity-target-velocity}に，視覚刺激速度に対する目標速度を示す．
+
 式\eqref{eq:visual-filter}の一次遅れモデルでは，初期値をゼロとしたとき，
-$v_{\mathrm{rel}}$から$\dot{\bar{x}}_b$への伝達関数は$\gamma_v s/(1+T_v s)$となる．
-眼の並進の寄与が小さい範囲では，提示速度$v_{\mathrm{VR}}$を近似入力とする．
+$V_{\mathrm{VR}}$から$\dot{\bar{x}}_b$への伝達関数は$\gamma_v s/(1+T_v s)$となる．
+提示速度$V_{\mathrm{VR}}$を視覚経路への入力とする．
 平衡重心位置の変化速度と刺激速度が直線関係を示す場合，その傾きは速度間の比例係数を表す．
 例えば，一次遅れモデルで刺激の周波数が折点周波数より十分高ければ，
-相対速度から平衡重心位置の変化速度へのゲインは$\gamma_v/T_v$に近づく．
+提示速度から平衡重心位置の変化速度へのゲインは$\gamma_v/T_v$に近づく．
 位置への定常ゲイン$\gamma_v$は，等速刺激に対する定常変位から求める．
-算出したCOP速度には足関節トルクと身体力学の影響が含まれるため，
-COPの散布図は比例近似の成立範囲や応答の時間依存性を調べる指標として用いる．
+推定平衡重心応答は逆系に用いるモデルとパラメータに依存するため，
+散布図はそれらの仮定の下で比例近似の成立範囲を調べる指標として用いる．
 
-時間シフト後も増速時と減速時に系統的な差が残る場合，
-視覚経路や姿勢制御系の動特性を含むモデルで検証する．
-PD制御の無駄時間は閉ループ内にあるため，時間シフトによる比較はその影響の近似的な確認である．
+今回の予備実験ではスイープ刺激を用いたため，応答には刺激周波数に応じたゲインと位相の変化が含まれる．
+動特性をもつ線形系でも入力と出力に位相差があれば，同時刻の値を対応させた散布図は直線にはならない．
+したがって，低い$R^2$のみから視覚経路の線形性を否定したり，その原因を応答の小ささに限定したりすることはできない．
+PD制御の無駄時間は閉ループ内にあるため，時間シフトによる比較はその影響を近似的に確認する手段である．
+時間シフト後も増速時と減速時に系統的な差が残る場合は，
+周波数に依存する視覚経路と姿勢制御系の動特性を含むモデルで検証する．
 
-この比較では，VR空間の前後方向の並進速度$v_{\mathrm{VR}}=\dot{X}_{\mathrm{VR}}$と
-平衡重心位置の変化速度$\dot{\bar{x}}_b$の間に比例関係を仮定する．
-固定支持面における身体力学モデルの伝達関数を
-\begin{equation}
-  B(s)=\frac{1}{(J_b/l_b+m_b l_b)s^2-m_b g}
-  \label{eq:pilot-body-transfer}
-\end{equation}
-とする．遅れを含むPD制御を組み合わせると，$\dot{\bar{x}}_b$を入力，
-COM変位$x_b$を出力とする伝達関数は
-\begin{equation}
-  CB(s)=\frac{k_p B(s)e^{-t_d s}}
-    {s\bigl[1+(k_p+k_d s)B(s)e^{-t_d s}\bigr]}
-  \label{eq:pilot-cb-transfer}
-\end{equation}
-となる．視覚フィードバックに関するパラメータを除き，
-Sonobe and Miura\cite{sonobe2025}が同定した値を用いる．
-初期値をゼロとし，逆伝達関数
-\begin{equation}
-  \bigl[CB(s)\bigr]^{-1}
-  =\frac{s e^{t_d s}}{k_p B(s)}+s+\frac{k_d}{k_p}s^2
-  \label{eq:pilot-cb-inverse}
-\end{equation}
-を用いて，COM変位から平衡重心位置の変化速度を
-\begin{equation}
-  \mathcal{L}[\dot{\bar{x}}_b](s)
-    =\bigl[CB(s)\bigr]^{-1}\mathcal{L}[x_b](s)
-  \label{eq:pilot-equilibrium-velocity}
-\end{equation}
-により求める．各時刻$t_i$のVR空間の前後方向の並進速度$v_{\mathrm{VR}}(t_i)$と
-平衡重心位置の変化速度$\dot{\bar{x}}_b(t_i)$を対応させ，前者を横軸，後者を縦軸とする散布図に示す．
-
-この比較を踏まえ，\ref{sec:future-work}節では，等速刺激と速度が変化する刺激を用いる同定手順を示す．
+そこで，まず等速視覚刺激に対する定常応答を調べ，動的な振幅・位相の影響が収束した状態で，
+刺激速度と平衡重心変位の比例関係を評価する方針とする．
+一次遅れモデルにおける$\gamma_v$は速度から位置への定常ゲインであり，
+スイープ刺激に対する速度同士の回帰の傾きとは区別する必要がある．
+等速刺激の定常COM変位から$\gamma_v$と線形近似が成立する速度域を確認した後，
+速度が変化する刺激への応答を用いて動特性を検討する．
+この予備実験結果を踏まえたモデルの検討と実験計画を，\ref{sec:future-work}節に示す．
 
 \section{今後の方針}
 \label{sec:future-work}
 
-\subsection{一次遅れ系モデルの検討}
+\subsection{定常特性と動特性を分けたモデルの検討}
 
-視覚経路の候補として，式\eqref{eq:visual-filter}の一次遅れ系を検討する．
-等速刺激の定常応答からゲイン$\gamma_v$を求め，その値を固定して，
-速度が変化する刺激の過渡応答から時定数$T_v$を求める．
+予備実験では，スイープ刺激に対する応答から単純な比例関係を十分に確認できなかった．
+このため，まず等速刺激に対する定常応答から視覚ゲイン$\gamma_v$を求め，
+次いで，その値を固定して速度が変化する刺激への応答から動特性を調べる．
+動特性の候補として，式\eqref{eq:visual-filter}の一次遅れ系を検討し，時定数$T_v$を推定する．
+この段階的な同定は，視覚フィードバックモデルを構築するための検討手順として位置付ける．
 
 \subsubsection{定常応答による\texorpdfstring{$\gamma_v$}{γv}の同定}
 
-第1段階では，等速刺激$v_{\mathrm{VR}}=v_0$を与えたときの定常COM変位から$\gamma_v$を求める．
+第1段階では，等速刺激$V_{\mathrm{VR}}=v_0$を与えたときの定常COM変位から$\gamma_v$を求める．
 安定した定常状態では，$\dot{x}_b=\ddot{x}_b=\dot{\bar{x}}_b=0$となる．
 式\eqref{eq:motion-fixed}と式\eqref{eq:torque}より，
 \begin{equation}
@@ -441,14 +516,16 @@ Sonobe and Miura\cite{sonobe2025}が同定した値を用いる．
 重心速度もゼロなのでD成分はゼロとなるが，重力を支える補償トルク$N_a=-m_b g\bar{x}_b$は残る．
 重力補償を含めず元文献のPD則をそのまま用いる場合には，この平衡位置との一致は一般には成立しない．
 
-定常状態では眼の並進速度もゼロとなるため，$v_{\mathrm{rel}}=v_0$である．
-したがって，式\eqref{eq:visual-filter}は，
+等速刺激$V_{\mathrm{VR}}=v_0$に対する定常状態では，式\eqref{eq:visual-filter}より，
 \begin{equation}
   x_{b,\mathrm{ss}}=\bar{x}_{b,\mathrm{ss}}=\gamma_v v_0
   \label{eq:steady-gamma}
 \end{equation}
 となる．添字$\mathrm{ss}$は定常値を表す．この関係に$T_v$は現れず，
 定常データだけから時定数を同定することはできない．
+
+
+Fig.~\ref{fig:visual-velocity-target-displacement}に，視覚刺激速度に対する目標変位を示す．
 
 Dokkaらによる応答ゲインの速度依存性\cite{dokka2010}と，
 Lestienneらによる高速側の応答の飽和\cite{lestienne1977}を踏まえ，
@@ -492,10 +569,10 @@ Assl\"anderらの不感帯モデルでは，視覚参照枠の推定角速度が
 式\eqref{eq:visual-filter}と組み合わせ，VR空間速度からCOMまでの伝達関数を
 \begin{equation}
   G(s;T_v)=\frac{\hat{\gamma}_v H(s)}
-  {1+T_v s+2\hat{\gamma}_v sH(s)}
+  {1+T_v s}
   \label{eq:vr-transfer}
 \end{equation}
-とする．分母の最後の項は，眼の移動速度による視覚フィードバックを表す．
+とする．視覚経路の一次遅れと，平衡重心位置に対する姿勢制御系を直列に接続した形である．
 
 身体パラメータは身長と体重から算出する\cite{sonobe2025}．
 姿勢制御パラメータは，Assl\"anderらの短時間条件の代表値\cite{asslaender2023}に基づき，
@@ -542,9 +619,9 @@ COM制御が支配的な0.7 Hz以下を候補帯域とし\cite{sonobe2025}，
 予備実験で提示可能な運動範囲と計測精度を確認し，等速実験の条件を確定する．
 過渡応答実験の刺激振幅は，等速実験で確認した線形域に基づいて設定する．
 
-\subsubsection*{実験システムと計測}
+\subsubsection{実験システムと計測}
 
-Fig.~\ref{fig:experimental-setup}に実験システムを示す．同図には，実験時の写真を挿入する予定である．
+予備実験と同様に，Fig.~\ref{fig:experimental-setup}の実験システムを用いる．
 被験者はヘッドマウントディスプレイMeta Quest 3 ( Meta Platforms Technologies, USA ) を装着し，
 固定した床反力計上で立位を保持する．格子状のVR空間を前後方向へ並進させ，
 床反力とモーメントを計測し，COM変位の推定に用いる．
@@ -552,19 +629,13 @@ HMDの位置計測と頭部IMUによる補助計測を併用し，
 頭部の位置と加速度を記録する予定である．
 刺激の実際の提示速度と時刻を記録し，床反力計のデータと同期する．
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{experimental_setup_placeholder.png}
-  \caption{Experimental setup for visual stimulation and standing balance measurement; photograph to be inserted}
-  \label{fig:experimental-setup}
-\end{figure}
 
 記録したVR空間速度，床反力・モーメント，HMD位置および頭部IMUの時系列を同期する．
 Sonobe and Miuraの方法\cite{sonobe2025}を参考に，固定支持面の条件に対応する力学関係からCOM変位を推定する予定である．
 無刺激時の平均位置を基準に変位を算出し，欠損，計測ドリフト，および刺激提示と計測の時間差を確認する．
-頭部位置と描画方式を照合し，眼の相対速度について式\eqref{eq:relative-vr}の近似が妥当かも検討する．
+VRから与えた並進速度の記録と刺激の提示時刻を照合し，モデル入力との対応を確認する．
 
-\subsubsection*{等速視覚刺激実験}
+\subsubsection{等速視覚刺激実験}
 
 等速視覚刺激に対する平衡位置の変化と，速度に対する線形域を調べることを目的とする．
 無刺激時の基準姿勢を計測した後，前後両方向に複数の一定速度を提示する予定である．
@@ -572,7 +643,7 @@ Sonobe and Miuraの方法\cite{sonobe2025}を参考に，固定支持面の条�
 刺激条件の提示順は偏りを抑え，反復試行と休憩を設ける．
 刺激速度，提示時間，反復数は，等速刺激の試行で定常化と応答のばらつきを確認して決定する．
 
-\subsubsection*{過渡応答実験}
+\subsubsection{過渡応答実験}
 
 以下の2種類の刺激について，VR空間の並進加速度を基準に波形を仮設計する．
 周波数条件間で加速度成分のパワーをそろえるため，いずれも加速度振幅一定条件を採用する予定である．
@@ -582,11 +653,11 @@ Sonobe and Miuraの方法\cite{sonobe2025}を参考に，固定支持面の条�
 同一被験者について同じ条件の計測を別日にも繰り返す計画とし，再現性評価に用いる．
 実施日数と各日の反復数は予備実験後に確定する．
 
-\subsubsection*{マルチコサイン刺激}
+\subsubsection{マルチコサイン刺激}
 
 まず，Sonobe and Miuraの刺激設計\cite{sonobe2025}をそのまま出発点とし，
 台車に与えた並進加速度波形をVR空間の並進加速度へ適用する仮設計とする．
-VR空間の加速度を$a_{\mathrm{VR}}=\dot{v}_{\mathrm{VR}}$として，
+VR空間の加速度を$a_{\mathrm{VR}}=\dot{V}_{\mathrm{VR}}$として，
 \begin{equation}
   a_{\mathrm{VR}}(t)=A_{\mathrm{mc}}\sum_{k=1}^{30}\cos(\omega_k t+\phi_k)
   \label{eq:multicosine}
@@ -602,14 +673,14 @@ VR空間の加速度を$a_{\mathrm{VR}}=\dot{v}_{\mathrm{VR}}$として，
 加速度波形を積分してVR空間の速度と位置を生成する．
 積分定数による平均速度をゼロとすれば，周期区間の速度は
 \begin{equation}
-  v_{\mathrm{VR}}(t)=\sum_{k=1}^{30}
+  V_{\mathrm{VR}}(t)=\sum_{k=1}^{30}
   \frac{A_{\mathrm{mc}}}{\omega_k}\sin(\omega_k t+\phi_k)
   \label{eq:multicosine-velocity}
 \end{equation}
 となる．したがって，速度振幅は低周波成分ほど大きくなる．
 波形の共通周期は20 sであり，繰り返し提示して入力速度と身体応答を記録する予定である．
 
-\subsubsection*{スイープ波刺激}
+\subsubsection{スイープ波刺激}
 
 スイープ波についても，速度振幅一定ではなく，加速度振幅一定の仮設計とする．
 \begin{equation}
@@ -630,7 +701,7 @@ $f_1$と$f_2$を開始・終了周波数，$T_{\mathrm{sw}}$を掃引時間と�
 低周波側の計測時間と刺激終了後の応答収録時間を確保し，
 掃引時間や掃引方向を変えた条件でも応答を取得する計画である．
 
-\subsubsection*{同定結果の評価}
+\subsubsection{同定結果の評価}
 
 マルチコサイン刺激とスイープ刺激から得た周波数応答および時定数を比較し，
 掃引時間や方向への依存性を調べる．段階的同定と同時推定の比較には，
@@ -652,13 +723,13 @@ ICCは測定の再現性を表す指標であり，モデルの正しさや推�
 
 \section{結言}
 
-本報告では，視覚シーンの移動速度に応じて平衡重心位置が変化する立位姿勢制御モデルを構成した．
-予備実験では，前後方向の視覚刺激速度とCOM応答の時刻歴，および視覚刺激速度とCOP応答の散布図を用い，
-刺激と応答の時間的な対応および比例近似を検討するための比較方法を示した．
-等速刺激に対する定常COM変位から視覚ゲインを求め，そのゲインを固定して
-速度変化に対するCOM応答から時定数を同定する手順を示した．
-今後は，等速刺激で定常応答と線形域を確認した後，速度が変化する刺激で
-一次遅れモデルの妥当性と段階的同定の有効性を検証し，ICCによって同定パラメータの再現性を評価する予定である．
+本研究では，VR視覚刺激による平衡重心位置の変化を表現する視覚フィードバックモデルの構築を目指す．
+予備実験では，スイープ刺激速度と推定平衡重心速度の明瞭な比例関係は認められず，
+直線回帰の決定係数は低かった．ただし，応答には周波数に依存する動特性が含まれるため，
+この結果のみから視覚経路の線形性を判断することはできない．
+そこで，まず等速刺激の定常COM変位から視覚ゲインと線形域を確認し，
+その後，速度が変化する刺激への応答から一次遅れモデルの妥当性を検討する方針を示した．
+今後は，定常特性と動特性を分けて評価し，モデルの応答再現性と同定パラメータの日間再現性を検証する．
 
 \bibliographystyle{IEEEtran}
 \bibliography{bib}
