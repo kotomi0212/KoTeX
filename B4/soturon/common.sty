@@ -1,0 +1,298 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{common}[2026/10/07 Common final-report style]
+
+%================================================
+% 1. 基本パッケージとフォント設定
+%================================================
+% LuaLaTeX + LuaTeX-ja 用
+% 文書クラスには ltjsbook を使用すること
+%================================================
+
+\RequirePackage{graphicx}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{bm}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+\RequirePackage{multirow}
+\RequirePackage{booktabs}
+\RequirePackage{newtxtext,newtxmath}
+\RequirePackage{svg}
+\RequirePackage{float}
+\RequirePackage{notoccite}
+
+%-----------------------------------------------
+% 見出し番号専用フォント
+%
+% phv = Helvetica 系（この TeX 環境では Nimbus Sans L）
+% LuaLaTeX の TU フォント選択に依存せず，
+% T1/phv を見出し番号の範囲だけ明示的に使用する。
+%-----------------------------------------------
+
+\newcommand{\headingnumberfont}{%
+  \fontencoding{T1}%
+  \fontfamily{phv}%
+  \fontseries{m}%
+  \fontshape{n}%
+  \selectfont
+}
+
+%-----------------------------------------------
+% ltjsbook の見出し本文
+%
+% 和文はゴシック体，欧文・数字は newtxtext の
+% Times 系を維持する。
+%-----------------------------------------------
+
+\renewcommand{\headfont}{%
+  \gtfamily
+}
+
+%================================================
+% 2. 余白・行間設定
+%================================================
+
+\RequirePackage[
+    a4paper,
+    top=25mm,
+    bottom=20mm,
+    left=20mm,
+    right=20mm,
+    headheight=12pt,
+    headsep=8mm,
+    footskip=12mm
+]{geometry}
+
+%================================================
+% 3. ヘッダー・フッター設定
+%================================================
+
+\RequirePackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+
+\renewcommand{\headrulewidth}{0.4pt}
+
+\renewcommand{\chaptermark}[1]{%
+  \markboth{#1}{}%
+}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+%================================================
+% 4. 見出しのデザイン変更
+%================================================
+
+\makeatletter
+
+% section / subsection / subsubsection 等の番号だけ
+% Helvetica 系にする。
+\renewcommand{\@seccntformat}[1]{%
+  {\headingnumberfont\csname the#1\endcsname}\quad
+}
+
+%-----------------------------------------------
+% 番号付き章
+% 独立した章タイトルページ
+%-----------------------------------------------
+
+\def\@makechapterhead#1{%
+  \thispagestyle{plain}%
+  \chaptermark{#1}%
+  \vspace*{\fill}%
+  {%
+    \parindent\z@
+    \raggedright
+    \normalfont
+    \Huge
+    \gtfamily
+    \ifnum\c@secnumdepth>\m@ne
+      \@chapapp
+      {\headingnumberfont\thechapter}%
+      \@chappos
+      \hskip1em
+    \fi
+    #1\par\nobreak
+  }%
+  \vspace*{\fill}%
+  \newpage
+}
+
+%-----------------------------------------------
+% 番号なし章
+%-----------------------------------------------
+
+\def\@makeschapterhead#1{%
+  \thispagestyle{plain}%
+  {%
+    \parindent\z@
+    \centering
+    \normalfont
+    \Huge
+    \gtfamily
+    #1\par\nobreak
+  }%
+  \vspace*{2\Cvs}%
+}
+
+\makeatother
+
+%-----------------------------------------------
+% 見出し番号
+%-----------------------------------------------
+
+\renewcommand{\thesection}{%
+  \thechapter-\arabic{section}%
+}
+
+\renewcommand{\thesubsection}{%
+  \thesection-\arabic{subsection}%
+}
+
+\renewcommand{\thesubsubsection}{%
+  \thesubsection-\arabic{subsubsection}%
+}
+
+%================================================
+% 5. 図表キャプション
+%================================================
+
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\tablename}{Table}
+
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+
+\renewcommand{\thefigure}{%
+  \thechapter-\arabic{figure}%
+}
+
+\renewcommand{\thetable}{%
+  \thechapter-\arabic{table}%
+}
+
+\DeclareCaptionLabelSeparator{enspace}{\enspace}
+\captionsetup{labelsep=enspace}
+
+%================================================
+% 6. 論文情報（共通）
+%================================================
+
+\makeatletter
+
+\newcommand{\@advisor}{}
+\newcommand{\advisor}[1]{%
+  \renewcommand{\@advisor}{#1}%
+}
+
+\newcommand{\@thesisyear}{}
+\newcommand{\thesisyear}[1]{%
+  \renewcommand{\@thesisyear}{#1}%
+}
+
+\newcommand{\@studentid}{}
+\newcommand{\studentid}[1]{%
+  \renewcommand{\@studentid}{#1}%
+}
+
+\newcommand{\@affiliation}{}
+\newcommand{\affiliation}[1]{%
+  \renewcommand{\@affiliation}{#1}%
+}
+
+\newcommand{\@thesisdate}{}
+\newcommand{\thesisdate}[1]{%
+  \renewcommand{\@thesisdate}{#1}%
+}
+
+\makeatother
+
+%================================================
+% 7. 本文フォントサイズ
+%================================================
+% 本文 10.5 pt
+% 行送り 14 pt
+%================================================
+
+\makeatletter
+
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{10.5pt}{14pt}%
+  \abovedisplayskip=10pt plus 2pt minus 5pt%
+  \abovedisplayshortskip=\z@ plus 3pt%
+  \belowdisplayskip=\abovedisplayskip%
+  \belowdisplayshortskip=6.5pt plus 3.5pt minus 3pt%
+}
+
+\normalsize
+
+\makeatother
+
+%================================================
+% 8. ハイパーリンク
+%================================================
+
+\RequirePackage{hyperref}
+\hypersetup{pdfborder={0 0 0}}
+
+%================================================
+% 9. SI単位
+%================================================
+
+\RequirePackage{siunitx}
+\sisetup{
+  detect-all,
+  per-mode=symbol
+}
+
+%================================================
+% 10. 目次・図表目次
+%================================================
+
+\RequirePackage[titles]{tocloft}
+
+\renewcommand{\cftfigpresnum}{Fig.　~}
+\addtolength{\cftfignumwidth}{2.5em}
+
+\renewcommand{\cfttabpresnum}{Table　~}
+\addtolength{\cfttabnumwidth}{3.0em}
+
+\addtolength{\cftchapnumwidth}{2.5em}
+
+\setcounter{tocdepth}{2}
+
+%================================================
+% 11. section / subsection
+%================================================
+
+\makeatletter
+
+\renewcommand{\section}{%
+  \@startsection
+    {section}
+    {1}
+    {\z@}
+    {.1\Cvs}
+    {.1\Cvs}
+    {\normalfont\Large\headfont\raggedright}%
+}
+
+\renewcommand{\subsection}{%
+  \@startsection
+    {subsection}
+    {2}
+    {\z@}
+    {.1\Cvs}
+    {.1\Cvs}
+    {\normalfont\large\headfont}%
+}
+
+\makeatother
+
+\endinput

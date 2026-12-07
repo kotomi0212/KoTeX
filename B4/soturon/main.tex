@@ -1,0 +1,82 @@
+\documentclass[report,openany,a4paper]{ltjsbook}
+
+\usepackage{common}
+\usepackage{bachelor}
+
+%--- 論文情報 ---
+\title{論文タイトル}
+\advisor{教授　髙橋正樹}
+\affiliation{慶應義塾大学理工学部\\システムデザイン工学科}
+\thesisyear{2026（令和8）}
+\studentid{62310927}
+\author{瀬口　ことみ}
+
+\begin{document}
+
+%--- 表紙 ---
+\makecover
+
+%--- 前付 ---
+\frontmatter
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+%--- NOMENCLATURE ---
+\chapter*{NOMENCLATURE}
+
+\begin{tabular}{l p{12cm}}
+$v$ & velocity \\
+\end{tabular}
+
+%--- 本文 ---
+\mainmatter
+
+\chapter{序論}
+
+\section{研究背景}
+
+\subsection{ああああ}
+
+背景〜〜〜〜〜〜〜〜〜〜\cite{einstein1905}
+
+\newpage
+
+\section{本論文の構成}
+
+本論文の構成は以下の通りである．\\
+
+\noindent 第1章　序論 \par
+本章では，本研究の背景と目的について述べた．\\
+
+\noindent 第2章　提案手法 \par
+本研究の提案手法について述べた．\\
+
+\noindent 第3章　検証 \par
+提案手法の検証内容について述べた．\\
+
+\noindent 第4章　結果・考察 \par
+検証の結果および考察について述べた．\\
+
+\noindent 第5章　結論 \par
+本研究の結論について述べた．\\
+
+%--- 謝辞 ---
+\chapter*{謝辞}
+\addcontentsline{toc}{chapter}{謝辞}
+
+あああ
+
+\vspace{1cm}
+
+\begin{flushright}
+2026年1月23日
+\end{flushright}
+
+%--- 参考文献 ---
+\urlstyle{rm}
+\bibliographystyle{IEEEtran}
+\bibliography{bib}
+
+\end{document}

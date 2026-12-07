@@ -1,0 +1,58 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bachelor}[2026/10/07 Bachelor thesis style]
+
+\RequirePackage{common}
+
+%================================================
+% 卒業論文 表紙
+%================================================
+
+\makeatletter
+
+\newcommand{\makecover}{%
+  \begin{titlepage}
+    \centering
+
+    \vspace*{30mm}
+
+    {\Huge\gtfamily
+      \@title\par
+    }
+
+    \vspace{40mm}
+
+    {\Large
+      指導教員　\@advisor\par
+    }
+
+    \vspace{20mm}
+
+    {\Large
+      \@affiliation\par
+    }
+
+    \vspace{10mm}
+
+    {\Large
+      \@thesisyear 年度　卒業論文\par
+    }
+
+    \vspace{10mm}
+
+    {\Large
+      学籍番号　\@studentid\par
+    }
+
+    \vspace{10mm}
+
+    {\Large
+      \@author\par
+    }
+
+    \vspace*{\fill}
+  \end{titlepage}%
+}
+
+\makeatother
+
+\endinput
