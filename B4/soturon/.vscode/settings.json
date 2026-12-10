@@ -1,4 +1,5 @@
 {
+  "git.openRepositoryInParentFolders": "always",
   "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.latex.outDir": "%DIR%",
   "latex-workshop.latex.recipe.default": "first",
